@@ -17,7 +17,11 @@ Every app follows the same template and design:
 
 | Subject | Level | Link | Status |
 |---|---|---|---|
+| Math | Kindergarten | [/math/k/](https://edu-smartai-catchup.netlify.app/math/k/) | Live |
+| Math | Grade 1 | [/math/grade-1/](https://edu-smartai-catchup.netlify.app/math/grade-1/) | Live |
+| Math | Grade 2 | [/math/grade-2/](https://edu-smartai-catchup.netlify.app/math/grade-2/) | Live |
 | Math | Grade 3 | [/math/grade-3/](https://edu-smartai-catchup.netlify.app/math/grade-3/) | Live |
+| Math | Grade 4 | [/math/grade-4/](https://edu-smartai-catchup.netlify.app/math/grade-4/) | Live |
 | Math | Grade 5 | [/math/grade-5/](https://edu-smartai-catchup.netlify.app/math/grade-5/) | Live |
 | Math | Grade 6 | [/math/grade-6/](https://edu-smartai-catchup.netlify.app/math/grade-6/) | Live |
 | Math | Grade 7 | [/math/grade-7/](https://edu-smartai-catchup.netlify.app/math/grade-7/) | Live |
@@ -35,11 +39,10 @@ Every app follows the same template and design:
 ├── netlify.toml        Netlify settings (no build step, headers, short links)
 ├── README.md
 ├── math/
-│   ├── grade-3/ … grade-8/index.html
-│   ├── grade-4/index.html      (future)
+│   ├── k/, grade-1/ … grade-8/index.html
 │   └── algebra-1/index.html
 └── la/
-    ├── grade-4/index.html      (future)
+    ├── grade-3/, grade-4/index.html
     └── english-1/index.html    (future)
 ```
 
