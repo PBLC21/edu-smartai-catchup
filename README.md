@@ -27,6 +27,8 @@ Every app follows the same template and design:
 | Math | Grade 7 | [/math/grade-7/](https://edu-smartai-catchup.netlify.app/math/grade-7/) | Live |
 | Math | Grade 8 | [/math/grade-8/](https://edu-smartai-catchup.netlify.app/math/grade-8/) | Live |
 | Math | Algebra I | [/math/algebra-1/](https://edu-smartai-catchup.netlify.app/math/algebra-1/) | Live |
+| Math | Geometry | [/math/geometry/](https://edu-smartai-catchup.netlify.app/math/geometry/) | Live |
+| Math | Algebra II | [/math/algebra-2/](https://edu-smartai-catchup.netlify.app/math/algebra-2/) | Live |
 | Language Arts | Grade 3 | [/la/grade-3/](https://edu-smartai-catchup.netlify.app/la/grade-3/) | Live |
 | Language Arts | Grade 4 | [/la/grade-4/](https://edu-smartai-catchup.netlify.app/la/grade-4/) | Live |
 
@@ -40,7 +42,7 @@ Every app follows the same template and design:
 ├── README.md
 ├── math/
 │   ├── k/, grade-1/ … grade-8/index.html
-│   └── algebra-1/index.html
+│   └── algebra-1/, geometry/, algebra-2/index.html
 └── la/
     ├── grade-3/, grade-4/index.html
     └── english-1/index.html    (future)

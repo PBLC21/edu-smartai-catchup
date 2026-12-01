@@ -74,3 +74,13 @@
   from = "/math4"
   to = "/math/grade-4/"
   status = 301
+
+[[redirects]]
+  from = "/geo"
+  to = "/math/geometry/"
+  status = 301
+
+[[redirects]]
+  from = "/alg2"
+  to = "/math/algebra-2/"
+  status = 301

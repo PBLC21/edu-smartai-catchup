@@ -1,0 +1,936 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Geometry Catch-Up</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=JetBrains+Mono:wght@500&display=swap">
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<style>
+/* Layout: a working notebook — skill map in the margin, one problem on graph paper in the main column */
+:root{
+  --bg:#eef3f4; --surface:#ffffff; --ink:#132228; --muted:#566870; --line:#d3dee1; --grid:#e4ecee;
+  --accent:#0a6a70; --accent-soft:#dcefef; --on-accent:#ffffff;
+  --marker:#f0b429; --marker-soft:#fdf1cf;
+  --good:#2b7d47; --good-soft:#dff0e4; --bad:#b63c28; --bad-soft:#f8e1dc;
+  --display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body:"Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --mono:"JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0e171a; --surface:#152227; --ink:#e3ecee; --muted:#93a6ad; --line:#26383e; --grid:#1d2d32;
+  --accent:#4cc3c4; --accent-soft:#163a3d; --on-accent:#08201f;
+  --marker:#f3c14f; --marker-soft:#3a3018;
+  --good:#6fcf8f; --good-soft:#173a25; --bad:#ff8f7a; --bad-soft:#40211b; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e171a; --surface:#152227; --ink:#e3ecee; --muted:#93a6ad; --line:#26383e; --grid:#1d2d32;
+  --accent:#4cc3c4; --accent-soft:#163a3d; --on-accent:#08201f;
+  --marker:#f3c14f; --marker-soft:#3a3018;
+  --good:#6fcf8f; --good-soft:#173a25; --bad:#ff8f7a; --bad-soft:#40211b; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
+.wrap{max-width:1140px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--marker);outline-offset:2px}
+
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 20px}
+.brand h1{font-family:var(--display);font-weight:800;font-size:clamp(28px,4.4vw,40px);line-height:1;margin:0;letter-spacing:-.02em;text-wrap:balance}
+.brand h1 span{background:linear-gradient(transparent 58%,var(--marker) 58%, var(--marker) 90%,transparent 90%);padding:0 2px}
+.brand p{margin:6px 0 0;color:var(--muted);font-size:14px}
+.home{display:inline-flex;align-items:center;gap:8px;min-height:40px;margin-bottom:12px;padding:6px 14px 6px 8px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font-weight:700;font-size:14px;text-decoration:none}
+.home .ic{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--on-accent)}
+.home:hover{border-color:var(--accent);background:var(--accent-soft)}
+.home:focus-visible{outline:3px solid var(--marker);outline-offset:2px}
+.brand h1 #ttl-lv{background:none;padding:0}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--surface)}
+.seg button{border:0;background:none;padding:6px 12px;font-size:13px;font-weight:700;letter-spacing:.04em}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 14px;font-weight:700;font-size:14px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn.ghost{background:none}
+.btn.warn{border-color:var(--bad);color:var(--bad)}
+.btn:disabled{opacity:.45;cursor:default}
+
+.layout{display:grid;grid-template-columns:330px minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:880px){.layout{grid-template-columns:minmax(0,1fr)} .map{order:2}}
+
+/* Skill map */
+.map{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:14px}
+.map h2{font-family:var(--display);font-size:18px;margin:0}
+.map .note{margin:-8px 0 0;font-size:13px;color:var(--muted)}
+.cat{display:flex;flex-direction:column;gap:4px}
+.cat-h{display:flex;justify-content:space-between;gap:8px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700;padding-bottom:2px;border-bottom:1px solid var(--line)}
+.cat-h b{color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.sk{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:8px;align-items:center;text-align:left;border:0;background:none;padding:7px 6px;border-radius:8px;width:100%}
+.sk:hover{background:var(--grid)}
+.sk[aria-current="true"]{background:var(--accent-soft)}
+.code{font-family:var(--mono);font-size:12px;color:var(--accent)}
+.sk .nm{font-size:14px;line-height:1.25}
+.sk .nx{display:inline-block;margin-left:6px;font-size:11px;font-weight:700;background:var(--marker);color:#2a2005;border-radius:4px;padding:0 5px;vertical-align:1px}
+.pill{font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;white-space:nowrap}
+.st-new{color:var(--muted);border:1px solid var(--line)}
+.st-working{background:var(--accent-soft);color:var(--accent)}
+.st-gap{background:var(--bad-soft);color:var(--bad)}
+.st-ok{background:var(--marker-soft);color:var(--ink)}
+.st-mastered{background:var(--good-soft);color:var(--good)}
+
+/* Main */
+.main{display:flex;flex-direction:column;gap:16px;min-width:0}
+.banner{background:var(--marker-soft);border:1px solid var(--marker);border-radius:14px;padding:16px 18px;display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;justify-content:space-between}
+.banner h3{margin:0;font-family:var(--display);font-size:18px}
+.banner p{margin:2px 0 0;font-size:14px;max-width:56ch}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.card-top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 16px;padding:14px 20px;border-bottom:1px solid var(--line);align-items:center}
+.eyebrow{font-size:12px;letter-spacing:.07em;text-transform:uppercase;font-weight:700;color:var(--muted)}
+.eyebrow .code{font-size:13px;margin-right:6px}
+.pips{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+.pip{width:12px;height:12px;border-radius:50%;border:2px solid var(--accent)}
+.pip.on{background:var(--accent)}
+.paper{padding:22px 20px 24px;display:flex;flex-direction:column;gap:18px;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;background-position:-1px -1px}
+.qtext{font-size:clamp(17px,2.2vw,20px);line-height:1.5;max-width:62ch;margin:0;background:var(--surface);box-shadow:0 0 0 6px var(--surface)}
+.expr{font-family:var(--mono);font-size:clamp(18px,2.6vw,24px);background:var(--surface);display:inline-block;padding:8px 14px;border:1px solid var(--line);border-radius:8px;overflow-x:auto;max-width:100%}
+.vis{overflow-x:auto;max-width:100%}
+.fig{max-width:100%;height:auto;background:var(--surface);border:1px solid var(--line);border-radius:8px;display:block}
+.fig .on{fill:var(--marker);stroke:var(--ink);stroke-width:1.5}
+.fig .off{fill:var(--surface);stroke:var(--ink);stroke-width:1.5}
+.fig .cell{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1}
+.fig .ink{stroke:var(--ink);stroke-width:2}
+.fig .gl{stroke:var(--grid);stroke-width:1}
+.fig .bar{fill:var(--accent)}
+.fig .dotf{fill:var(--accent)}
+.fig .dotm{fill:var(--marker);stroke:var(--ink);stroke-width:1.5}
+.fig .poly{fill:var(--accent-soft);stroke:var(--ink);stroke-width:2}
+.fig .solid{fill:var(--accent-soft);stroke:var(--ink);stroke-width:2;stroke-linejoin:round}
+.fig .hid{fill:none;stroke:var(--muted);stroke-width:1.5;stroke-dasharray:5 4}
+.fig .t{fill:var(--ink);font:14px var(--body)}
+.fig .tb{fill:var(--ink);font:700 14px var(--mono)}
+.fig .tm{fill:var(--muted);font:12px var(--body)}
+.vis .expr{margin-bottom:10px}
+.vis{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+table.tb.picto td{text-align:left;letter-spacing:4px;font-family:var(--body)}
+table.tb.picto caption{font-weight:700;padding-bottom:6px;text-align:left}
+.ico{color:var(--marker);-webkit-text-stroke:1px var(--ink);font-size:20px}
+.keyline{margin:0;font-size:15px}
+.plot{width:300px;max-width:100%;height:auto;background:var(--surface);border:1px solid var(--line);border-radius:8px;display:block}
+.plot .gl{stroke:var(--grid);stroke-width:1}
+.plot .ax{stroke:var(--muted);stroke-width:1.5}
+.plot .lab{fill:var(--muted);font:11px var(--body)}
+.plot .tl{fill:var(--muted);font:700 11px var(--body)}
+.plot .ln{stroke:var(--accent);stroke-width:2.5;fill:none}
+.plot .pt{fill:var(--marker);stroke:var(--ink);stroke-width:1.5}
+.plot .dot{fill:var(--accent);opacity:.75}
+.plot .pl{fill:var(--ink);font:700 12px var(--mono)}
+table.tb{border-collapse:collapse;background:var(--surface);font-family:var(--mono);font-variant-numeric:tabular-nums}
+table.tb th,table.tb td{border:1px solid var(--line);padding:6px 14px;text-align:center}
+table.tb th{background:var(--accent-soft);color:var(--accent)}
+.answer{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.answer input{font:500 20px var(--mono);width:min(220px,100%);padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}
+.answer input:focus{border-color:var(--accent);outline:none}
+.help{font-size:13px;color:var(--muted);margin:-8px 0 0}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.choice{text-align:left;padding:12px 14px;border:2px solid var(--line);background:var(--surface);border-radius:10px;font-family:var(--mono);font-size:16px;min-width:0;overflow-wrap:anywhere}
+.choice.txt{font-family:var(--body)}
+.choice:hover:not(:disabled){border-color:var(--accent)}
+.choice.sel{border-color:var(--accent);background:var(--accent-soft)}
+.choice.right{border-color:var(--good);background:var(--good-soft)}
+.choice.wrongpick{border-color:var(--bad);background:var(--bad-soft)}
+.choice:disabled{cursor:default}
+.actions{display:flex;flex-wrap:wrap;gap:10px}
+.hintbox{background:var(--marker-soft);border-left:4px solid var(--marker);padding:10px 14px;border-radius:0 8px 8px 0;font-size:15px;max-width:62ch}
+.fb{border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.fb.ok{background:var(--good-soft)} .fb.no{background:var(--bad-soft)}
+.fb strong{font-family:var(--display);font-size:18px}
+.fb.ok strong{color:var(--good)} .fb.no strong{color:var(--bad)}
+.fb .ansv{font-family:var(--mono)}
+.steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px;font-size:15px}
+.steps li{padding-left:2px}
+.steps .m{font-family:var(--mono)}
+details summary{cursor:pointer;font-weight:700;font-size:14px}
+.sum{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:14px}
+.sum h3{margin:0;font-family:var(--display);font-size:22px}
+.sum p{margin:0;max-width:60ch}
+.gaplist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.gaplist li{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:8px}
+.gaplist .w{font-size:12px;color:var(--muted);white-space:nowrap}
+
+.ttl h2{font-family:var(--display);font-size:clamp(20px,2.6vw,26px);margin:2px 0 0;line-height:1.15}
+.tabs{display:flex;gap:4px;padding:8px 12px 0;border-bottom:1px solid var(--line);overflow-x:auto}
+.tabs button{border:0;background:none;padding:10px 12px;font-weight:700;font-size:14px;color:var(--muted);border-bottom:3px solid transparent;white-space:nowrap;display:flex;gap:8px;align-items:center}
+.tabs button[aria-current="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+.tabs .tn{width:22px;height:22px;border-radius:50%;display:inline-grid;place-items:center;font-size:12px;border:2px solid currentColor}
+.tabs button[aria-current="true"] .tn{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.lesson{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:16px;align-items:start}
+@media (max-width:760px){.lesson{grid-template-columns:minmax(0,1fr)}}
+.idea{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.idea p{margin:0;font-size:17px;max-width:62ch}
+.formula{font-family:var(--mono);font-size:16px;background:var(--accent-soft);color:var(--ink);border-radius:8px;padding:8px 12px;overflow-x:auto;white-space:pre}
+.side{display:flex;flex-direction:column;gap:12px;min-width:0}
+.side h4{margin:0 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.words,.watch{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.watch{border-color:var(--marker);background:var(--marker-soft)}
+.watch p{margin:0;font-size:15px}
+.words dl{margin:0;display:flex;flex-direction:column;gap:6px}
+.words dt{font-weight:700;font-size:15px}
+.words dd{margin:0;font-size:13px;color:var(--muted);font-style:italic}
+.example{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.example h3{margin:0;font-family:var(--display);font-size:18px}
+.example .qtext{box-shadow:none}
+.exans{margin:0;font-size:16px}
+.m{font-family:var(--mono)}
+.gsteps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.gs{display:grid;grid-template-columns:30px minmax(0,1fr);gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.gs p{margin:0}
+.gs.now{border:2px solid var(--accent)}
+.gs .gbody{display:flex;flex-direction:column;gap:10px;min-width:0}
+.gp{font-size:17px;max-width:62ch}
+.gn{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;background:var(--accent);color:var(--on-accent)}
+.gn.ok{background:var(--good);color:var(--surface)}
+.gn.help{background:var(--marker);color:#2a2005}
+.gs.done p{color:var(--muted);font-size:14px}
+.gs.done .ga{color:var(--ink);font-size:16px;font-weight:500}
+.foot{font-size:12px;color:var(--muted)}
+@media (prefers-reduced-motion:no-preference){.fb,.hintbox{animation:rise .18s ease-out}@keyframes rise{from{transform:translateY(4px);opacity:.6}to{transform:none;opacity:1}}}
+/* Listen button (K–2) */
+.listen{display:inline-flex;align-items:center;gap:6px;vertical-align:middle;margin:0 10px 4px 0;padding:4px 12px 4px 10px;border:1px solid var(--accent);border-radius:999px;background:var(--accent-soft);color:var(--accent);font:700 13px var(--body);line-height:1.4}
+.listen:hover{background:var(--accent);color:var(--on-accent)}
+.listen.on{background:var(--marker);border-color:var(--ink);color:var(--ink)}
+.young .qtext{font-size:clamp(19px,2.6vw,24px)}
+.young .gp,.young .idea p{font-size:19px}
+.young .choice{font-size:19px;padding:14px 16px}
+/* extra figure parts used by grades 5+ */
+.fig .acc{stroke:var(--accent);stroke-width:2.5;fill:none}
+.fig .accf{fill:var(--accent);opacity:.85}
+.fig .soft{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5}
+.fig .mk{fill:var(--marker-soft);stroke:var(--ink);stroke-width:1.5}
+.fig .thin{stroke:var(--ink);stroke-width:1}
+.fig .dash{stroke:var(--ink);stroke-width:1.5;stroke-dasharray:5 4;fill:none}
+.fig .big{fill:var(--ink);font:700 22px var(--body)}
+.fig .emo{font:26px var(--body)}
+.plot .ln2{stroke:var(--marker);stroke-width:2.5;fill:none}
+.plot .reg{fill:var(--accent);opacity:.16}
+.plot .crv{stroke:var(--accent);stroke-width:2.5;fill:none}
+.plot .poly2{fill:var(--accent-soft);stroke:var(--accent);stroke-width:2;opacity:.9}
+.plot .poly3{fill:var(--marker-soft);stroke:var(--ink);stroke-width:2;stroke-dasharray:5 3;opacity:.9}
+.plot .open{fill:var(--surface);stroke:var(--ink);stroke-width:1.5}
+.fig text.tb,.fig text.t{paint-order:stroke fill;stroke:var(--surface);stroke-width:4px;stroke-linejoin:round}
+.qtext,.gp,.choice{white-space:pre-line}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <a class="home" href="../../" id="home-link"><span class="ic" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M8.5 2.5 4 7l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span id="home-txt">All grades</span></a>
+      <h1><span id="ttl-lv">Geometry</span> <span>Catch-Up</span></h1>
+      <p id="sub"></p>
+    </div>
+    <div class="tools">
+      <div class="seg" role="group" aria-label="Language">
+        <button id="lang-en" data-lang="en">EN</button>
+        <button id="lang-es" data-lang="es">ES</button>
+      </div>
+      <button class="btn" id="btn-check"></button>
+      <button class="btn ghost" id="btn-reset"></button>
+    </div>
+  </header>
+  <div class="layout">
+    <aside class="map" id="map"></aside>
+    <main class="main" id="main"></main>
+  </div>
+  <p class="foot" id="foot"></p>
+</div>
+
+<script>
+const L=(en,es)=>({en,es});
+const GR={ls:'catchup.math.geometry.v1',ttlEn:'Geometry',ttlEs:'Geometría',
+ mapNote:L('Grouped by TEKS strand (Geometry has no STAAR test). It has 15 readiness standards; the 13 here leave out G.4C and G.5A, whose angle relationships are practiced in G.6A.','Agrupado por área de los TEKS (Geometría no tiene examen STAAR). Tiene 15 estándares de preparación; los 13 de aquí dejan fuera G.4C y G.5A, cuyas relaciones de ángulos se practican en G.6A.'),
+ numHelp:L('Decimals like 12.5, fractions like 3/4 and negatives like -2 work. Round as the question says.','Puedes escribir decimales como 12.5, fracciones como 3/4 y negativos como -2. Redondea como indica la pregunta.'),
+ bad:L('Enter a number, for example 12.5, 3/4 or -2.','Escribe un número, por ejemplo 12.5, 3/4 o -2.'),
+ u:{sub:L('TEKS readiness standards · learn, practice together, then on your own','Estándares de preparación de los TEKS · aprende, practica con ayuda y luego por tu cuenta'),
+  sumB:(ok,n)=>L(`${ok} of ${n} correct. Practice the gaps in this order.`,`${ok} de ${n} correctas. Practica las brechas en este orden.`)},
+ foot:L('Standards from the lead4ward Geometry Snapshot (TEA source). Progress is saved in this browser only.','Estándares tomados del Snapshot de Geometría de lead4ward (fuente: TEA). El progreso se guarda solo en este navegador.')};
+const LS=GR.ls;
+const TTL_EN=GR.ttlEn,TTL_ES=GR.ttlEs;
+let S=null; try{S=JSON.parse(localStorage.getItem(LS))}catch(e){}
+if(!S||typeof S!=='object'||!S.p)S={lang:'en',p:{}};
+try{const gl=localStorage.getItem('catchup.lang');if(gl==='en'||gl==='es')S.lang=gl}catch(e){}
+function save(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
+
+const tx=v=>v==null?'':(typeof v==='object'?v[S.lang]:String(v));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- helpers ---------- */
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const nz=(a,b)=>{let v;do v=ri(a,b);while(v===0);return v};
+const r2=n=>Math.round(n*100)/100;
+const fm=n=>String(r2(n)).replace('-','−');
+const f2=n=>n.toFixed(2).replace('-','−');
+const money=n=>'$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const pt=(x,y)=>`(${fm(x)}, ${fm(y)})`;
+function lin(m,b){let s=m===0?'':m===1?'x':m===-1?'−x':fm(m)+'x';
+  if(b!==0){s=s?s+(b<0?' − ':' + ')+fm(Math.abs(b)):fm(b)}else if(!s)s='0';return s}
+function mc(correct,others,n=4){const key=v=>JSON.stringify(v);const seen=new Set([key(correct)]);const list=[correct];
+  for(const o of others){if(list.length>=n)break;const k=key(o);if(!seen.has(k)){seen.add(k);list.push(o)}}
+  const sh=shuf(list);return{choices:sh,ans:sh.indexOf(correct)}}
+function parseNum(s){s=String(s).trim();{const mm=s.replace(/[−–]/g,'-').match(/^(-?)(\d+)\s+(\d+)\/(\d+)$/);if(mm)return(mm[1]?-1:1)*(+mm[2]+(+mm[3])/(+mm[4]))}s=s.replace(/[−–]/g,'-').replace(/[$,\s]/g,'').replace(/^[a-z]=/i,'');
+  let m=s.match(/^(-?\d*\.?\d+)\/(-?\d*\.?\d+)$/);if(m)return +m[1]/+m[2];
+  return /^-?\d*\.?\d+$/.test(s)?parseFloat(s):NaN}
+/* one guided step: numeric answer, or multiple choice when o.choices is given (ans = index) */
+const S1=(p,ans,h,o={})=>({p,ans,h,type:o.choices?'mc':'num',choices:o.choices,tol:o.tol??.001,at:o.at??(o.choices?o.choices[ans]:fm(ans)),mono:o.mono});
+const AND=(a,b)=>L(`${a} and ${b}`,`${a} y ${b}`);
+function nice(r){const p=Math.pow(10,Math.floor(Math.log10(r)));const f=r/p;return(f<=1?1:f<=2?2:f<=5?5:10)*p}
+
+const fmtN=n=>r2(n).toLocaleString('en-US',{maximumFractionDigits:2}).replace('-','−');
+const N1=(p,ans,h,o={})=>S1(p,ans,h,Object.assign({at:fmtN(ans)},o));
+const J=(...p)=>L(p.map(x=>typeof x==='object'?x.en:x).join(''),p.map(x=>typeof x==='object'?x.es:x).join(''));
+const svgW=(w,h,body,aria)=>`<svg class="fig" viewBox="0 0 ${w} ${h}" width="${w}" role="img" aria-label="${esc(aria||'figure')}">${body}</svg>`;
+const tN=n=>n.toLocaleString('en-US');
+function fracBar(n,d,label,w=300){const bw=w-70,h=36,x0=60;let s='';for(let i=0;i<d;i++)s+=`<rect class="${i<n?'on':'off'}" x="${x0+i*bw/d}" y="6" width="${bw/d}" height="${h}"/>`;
+  return `<g>${s}<text class="t" x="8" y="${6+h/2+5}">${esc(label||'')}</text></g>`}
+function fracBars(rows,aria){const H=rows.length*48+6;return svgW(300,H,rows.map((r,i)=>`<g transform="translate(0,${i*48})">${fracBar(r[0],r[1],r[2])}</g>`).join(''),aria)}
+function numLine(d,pt,aria){const W=320,x0=24,x1=W-24,y=40;let s=`<line class="ink" x1="${x0}" y1="${y}" x2="${x1}" y2="${y}"/>`;
+  for(let i=0;i<=d;i++){const x=x0+(x1-x0)*i/d;s+=`<line class="ink" x1="${x}" y1="${y-8}" x2="${x}" y2="${y+8}"/>`}
+  s+=`<text class="t" x="${x0}" y="${y+28}" text-anchor="middle">0</text><text class="t" x="${x1}" y="${y+28}" text-anchor="middle">1</text>`;
+  if(pt!=null)s+=`<circle class="dotm" cx="${x0+(x1-x0)*pt/d}" cy="${y}" r="7"/><text class="tb" x="${x0+(x1-x0)*pt/d}" y="${y-16}" text-anchor="middle">P</text>`;
+  return svgW(W,80,s,aria)}
+function arrayFig(r,c){const g=26,W=c*g+20,H=r*g+20;let s='';for(let i=0;i<r;i++)for(let j=0;j<c;j++)s+=`<circle class="dotf" cx="${10+g/2+j*g}" cy="${10+g/2+i*g}" r="8"/>`;return svgW(W,H,s,`array of ${r} rows and ${c} columns`)}
+function strip(n,total,partLabel){const W=320,bw=(W-20)/n;let s='';for(let i=0;i<n;i++)s+=`<rect class="off" x="${10+i*bw}" y="34" width="${bw}" height="34"/><text class="tb" x="${10+i*bw+bw/2}" y="56" text-anchor="middle">${esc(partLabel)}</text>`;
+  s+=`<path class="ink" fill="none" d="M10 26 V18 H${W-10} V26"/><text class="tb" x="${W/2}" y="13" text-anchor="middle">${esc(total)}</text>`;return svgW(W,76,s,'strip diagram')}
+function gridRect(r,c){const g=24,W=c*g+20,H=r*g+20;let s='';for(let i=0;i<r;i++)for(let j=0;j<c;j++)s+=`<rect class="cell" x="${10+j*g}" y="${10+i*g}" width="${g}" height="${g}"/>`;return svgW(W,H,s,`rectangle ${r} by ${c} unit squares`)}
+const SHAPES={rect:[[20,30],[180,30],[180,140],[20,140]],tri:[[140,20],[260,150],[20,150]],trap:[[80,30],[200,30],[260,140],[20,140]],
+ pent:[[140,15],[255,80],[215,160],[65,160],[25,80]],hex:[[80,20],[200,20],[260,90],[200,160],[80,160],[20,90]],lshape:[[30,20],[130,20],[130,90],[250,90],[250,160],[30,160]]};
+function polyFig(kind,labels){const P=SHAPES[kind];const cx=P.reduce((a,p)=>a+p[0],0)/P.length,cy=P.reduce((a,p)=>a+p[1],0)/P.length;let s=`<polygon class="poly" points="${P.map(p=>p.join(',')).join(' ')}"/>`;
+  P.forEach((p,i)=>{const q=P[(i+1)%P.length];if(labels[i]==null)return;let mx=(p[0]+q[0])/2,my=(p[1]+q[1])/2;const ex=q[0]-p[0],ey=q[1]-p[1],el=Math.hypot(ex,ey);let nx=ey/el,ny=-ex/el;if(nx*(mx-cx)+ny*(my-cy)<0){nx=-nx;ny=-ny}
+    const anc=Math.abs(nx)>.6?(nx>0?'start':'end'):'middle';mx+=nx*10;my+=ny*14+5;
+    s+=`<text class="tb" x="${mx}" y="${my}" text-anchor="${anc}">${esc(labels[i])}</text>`});return svgW(280,180,s,'polygon with side lengths')}
+function barGraph(cats,vals,scale,title,yT){const W=320,H=220,L0=40,B=180,T=24,max=Math.max(...vals);const top=Math.ceil((max+1)/scale)*scale;const sy=v=>B-(v/top)*(B-T);let s='';
+  for(let v=0;v<=top;v+=scale)s+=`<line class="gl" x1="${L0}" y1="${sy(v)}" x2="${W-8}" y2="${sy(v)}"/><text class="tm" x="${L0-6}" y="${sy(v)+4}" text-anchor="end">${v}</text>`;
+  const bw=(W-L0-16)/cats.length;cats.forEach((c,i)=>{s+=`<rect class="bar" x="${L0+8+i*bw+bw*.15}" y="${sy(vals[i])}" width="${bw*.7}" height="${B-sy(vals[i])}"/><text class="t" x="${L0+8+i*bw+bw/2}" y="${B+18}" text-anchor="middle">${esc(c)}</text>`});
+  s+=`<line class="ink" x1="${L0}" y1="${B}" x2="${W-8}" y2="${B}"/><line class="ink" x1="${L0}" y1="${T-6}" x2="${L0}" y2="${B}"/><text class="tb" x="${W/2}" y="14" text-anchor="middle">${esc(title)}</text>`;
+  return svgW(W,H,s,title)}
+function pictoHTML(cats,vals,key,title,keyTxt){return `<table class="tb picto"><caption>${esc(title)}</caption>${cats.map((c,i)=>`<tr><th>${esc(c)}</th><td>${'<span class="ico">★</span>'.repeat(vals[i]/key)}</td></tr>`).join('')}</table><p class="keyline"><span class="ico">★</span> = ${esc(keyTxt)}</p>`}
+const SOL={
+ cube:{n:L('cube','cubo'),f:6,e:12,v:8,d:'<path class="solid" d="M60 70 L150 70 L150 160 L60 160 Z"/><path class="solid" d="M60 70 L100 35 L190 35 L150 70 Z"/><path class="solid" d="M150 70 L190 35 L190 125 L150 160 Z"/><path class="hid" d="M60 160 L100 125 L190 125 M100 125 L100 35"/>'},
+ rprism:{n:L('rectangular prism','prisma rectangular'),f:6,e:12,v:8,d:'<path class="solid" d="M30 80 L180 80 L180 160 L30 160 Z"/><path class="solid" d="M30 80 L75 45 L225 45 L180 80 Z"/><path class="solid" d="M180 80 L225 45 L225 125 L180 160 Z"/><path class="hid" d="M30 160 L75 125 L225 125 M75 125 L75 45"/>'},
+ tprism:{n:L('triangular prism','prisma triangular'),f:5,e:9,v:6,d:'<path class="solid" d="M30 160 L80 70 L130 160 Z"/><path class="solid" d="M80 70 L200 50 L250 140 L130 160 Z"/><path class="hid" d="M30 160 L150 140 L250 140 M150 140 L200 50"/>'},
+ cyl:{n:L('cylinder','cilindro'),f:2,e:0,v:0,d:'<path class="solid" d="M60 40 L60 150 A60 18 0 0 0 180 150 L180 40"/><ellipse class="solid" cx="120" cy="40" rx="60" ry="18"/><path class="hid" d="M60 150 A60 18 0 0 1 180 150"/>'},
+ cone:{n:L('cone','cono'),f:1,e:0,v:1,d:'<path class="solid" d="M120 20 L60 150 A60 18 0 0 0 180 150 Z"/><path class="hid" d="M60 150 A60 18 0 0 1 180 150"/>'},
+ sph:{n:L('sphere','esfera'),f:0,e:0,v:0,d:'<circle class="solid" cx="120" cy="95" r="70"/><path class="hid" d="M50 95 A70 20 0 0 0 190 95"/>'}};
+const solidFig=k=>svgW(260,180,SOL[k].d,tx(SOL[k].n));
+const POLYS=[[3,L('triangle','triángulo')],[4,L('quadrilateral','cuadrilátero')],[5,L('pentagon','pentágono')],[6,L('hexagon','hexágono')],[8,L('octagon','octágono')]];
+
+/* ---------- shared figures for all grades (inline SVG, theme colors) ---------- */
+const tD=n=>r2(n).toLocaleString('en-US',{maximumFractionDigits:3});
+const tbl=(rows,head)=>`<table class="tb">${head?`<tr>${head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr>`:''}${rows.map(r=>`<tr>${r.map((c,i)=>i===0&&!head?`<th>${esc(c)}</th>`:`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</table>`;
+const xyTbl=(xs,ys,xl='x',yl='y')=>`<table class="tb"><tr><th>${esc(xl)}</th>${xs.map(v=>`<td>${esc(typeof v==='number'?fm(v):v)}</td>`).join('')}</tr><tr><th>${esc(yl)}</th>${ys.map(v=>`<td>${esc(typeof v==='number'?fm(v):v)}</td>`).join('')}</tr></table>`;
+const vTbl=(cols,rows)=>`<table class="tb"><tr>${cols.map(h=>`<th>${esc(h)}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${esc(typeof c==='number'?fm(c):c)}</td>`).join('')}</tr>`).join('')}</table>`;
+
+/* coordinate plot: lines, function curves, polygons, segments, points */
+let clipN=0;
+function plot(o){
+  const W=o.W||300,H=o.H||260,PL=38,PB=30,PT=12,PR=14;const[x0,x1]=o.xr,[y0,y1]=o.yr;
+  const sx=x=>PL+(x-x0)/(x1-x0)*(W-PL-PR), sy=y=>H-PB-(y-y0)/(y1-y0)*(H-PB-PT);
+  const xs=o.xs||nice((x1-x0)/8), ys=o.ys||nice((y1-y0)/6), xl=o.xl||xs, yl=o.yl||ys;
+  const ax=(y0<=0&&y1>=0)?sy(0):sy(y0), ay=(x0<=0&&x1>=0)?sx(0):sx(x0);
+  let g='',t='';
+  for(let i=Math.ceil(x0/xs-1e-9);i*xs<=x1+1e-9;i++){const x=r2(i*xs);g+=`<line class="gl" x1="${sx(x)}" y1="${sy(y0)}" x2="${sx(x)}" y2="${sy(y1)}"/>`;
+    if(!o.noLab&&Math.abs(x/xl-Math.round(x/xl))<1e-6&&!(x===0&&ay!==sx(x0)))t+=`<text class="lab" x="${sx(x)}" y="${ax+15}" text-anchor="middle">${fm(x)}</text>`}
+  for(let i=Math.ceil(y0/ys-1e-9);i*ys<=y1+1e-9;i++){const y=r2(i*ys);g+=`<line class="gl" x1="${sx(x0)}" y1="${sy(y)}" x2="${sx(x1)}" y2="${sy(y)}"/>`;
+    if(!o.noLab&&Math.abs(y/yl-Math.round(y/yl))<1e-6&&!(y===0&&ax!==sy(y0)))t+=`<text class="lab" x="${ay-5}" y="${sy(y)+4}" text-anchor="end">${fm(y)}</text>`}
+  if(!o.noLab&&ay!==sx(x0)&&ax!==sy(y0))t+=`<text class="lab" x="${ay-5}" y="${ax+14}" text-anchor="end">0</text>`;
+  const id='c'+(clipN++),cp=`clip-path="url(#${id})"`;
+  let sh=(o.regions||[]).map(r=>`<path class="reg" ${cp} d="${r.map(([x,y],i)=>(i?'L':'M')+sx(x)+' '+sy(y)).join(' ')}Z"/>`).join('');
+  sh+=(o.polys||[]).map(p=>`<polygon class="${p.c||'poly2'}" points="${p.p.map(([x,y])=>sx(x)+','+sy(y)).join(' ')}"/>`+(p.l||[]).map((l,i)=>l?`<text class="pl" x="${sx(p.p[i][0])+(p.p[i][0]>=(p.cx??0)?6:-6)}" y="${sy(p.p[i][1])+(p.p[i][1]>=(p.cy??0)?-6:14)}" text-anchor="${p.p[i][0]>=(p.cx??0)?'start':'end'}">${esc(l)}</text>`:'').join('')).join('');
+  let ln=(o.lines||[]).map(l=>l.v!=null?`<line class="${l.c||'ln'}" ${cp} x1="${sx(l.v)}" y1="${sy(y0)}" x2="${sx(l.v)}" y2="${sy(y1)}"${l.d?' stroke-dasharray="6 4"':''}/>`:`<line class="${l.c||'ln'}" ${cp} x1="${sx(x0)}" y1="${sy(l.m*x0+l.b)}" x2="${sx(x1)}" y2="${sy(l.m*x1+l.b)}"${l.d?' stroke-dasharray="6 4"':''}/>`).join('');
+  ln+=(o.fns||[]).map(fn=>{const a=fn.a??x0,b=fn.b??x1,N=160;let d='',pen=false;for(let i=0;i<=N;i++){const x=a+(b-a)*i/N,y=fn.f(x);if(!isFinite(y)||y<y0-(y1-y0)||y>y1+(y1-y0)){pen=false;continue}d+=(pen?'L':'M')+sx(x).toFixed(1)+' '+sy(y).toFixed(1)+' ';pen=true}
+    return`<path class="${fn.c||'crv'}" ${cp} d="${d}"${fn.d?' stroke-dasharray="6 4"':''}/>`}).join('');
+  ln+=(o.segs||[]).map(([a,b,c])=>`<line class="${c||'ln'}" x1="${sx(a[0])}" y1="${sy(a[1])}" x2="${sx(b[0])}" y2="${sy(b[1])}"/>`).join('');
+  let dots=(o.dots||[]).map(([x,y])=>`<circle class="dot" cx="${sx(x)}" cy="${sy(y)}" r="4"/>`).join('');
+  let pts=(o.pts||[]).map(p=>`<circle class="${p.open?'open':'pt'}" cx="${sx(p.x)}" cy="${sy(p.y)}" r="5"/>`+(p.l?`<text class="pl" x="${sx(p.x)+8}" y="${sy(p.y)-8}">${esc(p.l)}</text>`:'')).join('');
+  const axes=`<line class="ax" x1="${sx(x0)}" y1="${ax}" x2="${sx(x1)}" y2="${ax}"/><line class="ax" x1="${ay}" y1="${sy(y0)}" x2="${ay}" y2="${sy(y1)}"/>`;
+  const titles=(o.xt?`<text class="tl" x="${W-PR}" y="${H-4}" text-anchor="end">${esc(o.xt)}</text>`:'')+(o.yt?`<text class="tl" x="${PL+4}" y="${PT+10}">${esc(o.yt)}</text>`:'');
+  return `<svg class="plot" viewBox="0 0 ${W} ${H}" style="width:${W}px" role="img" aria-label="${esc(o.aria||'graph')}"><defs><clipPath id="${id}"><rect x="${sx(x0)}" y="${sy(y1)}" width="${sx(x1)-sx(x0)}" height="${sy(y0)-sy(y1)}"/></clipPath></defs>${g}${axes}${sh}${ln}${dots}${pts}${t}${titles}</svg>`;
+}
+
+/* number line: min..max, tick every `step`, label every `lab` ticks; pts [{v,l,open}], ray {v,dir:+1/-1,open} */
+function numLineG(o){const W=o.W||340,x0=24,x1=W-24,y=o.ray?46:40,{min,max}=o,step=o.step||1;const sx=v=>x0+(v-min)/(max-min)*(x1-x0);
+  let s=`<line class="ink" x1="${x0-12}" y1="${y}" x2="${x1+12}" y2="${y}"/><path class="ink" fill="none" d="M${x0-6} ${y-5} L${x0-13} ${y} L${x0-6} ${y+5} M${x1+6} ${y-5} L${x1+13} ${y} L${x1+6} ${y+5}"/>`;
+  const n=Math.round((max-min)/step);for(let i=0;i<=n;i++){const v=min+i*step,x=sx(v),big=i%(o.lab||1)===0;s+=`<line class="ink" x1="${x}" y1="${y-(big?8:5)}" x2="${x}" y2="${y+(big?8:5)}"/>`;
+    if(big&&!o.noLab)s+=`<text class="t" x="${x}" y="${y+26}" text-anchor="middle">${esc(o.fmt?o.fmt(v):fm(v))}</text>`}
+  if(o.ray){const r=o.ray,x=sx(r.v),xe=r.dir>0?x1+10:x0-10;s+=`<line class="acc" x1="${x}" y1="${y}" x2="${xe}" y2="${y}" stroke-width="5"/><path class="accf" d="M${xe} ${y-7} L${xe+(r.dir>0?10:-10)} ${y} L${xe} ${y+7}Z"/><circle class="${r.open?'off':'dotm'}" cx="${x}" cy="${y}" r="7"/>`}
+  for(const p of o.pts||[]){const x=sx(p.v);s+=`<circle class="${p.open?'off':'dotm'}" cx="${x}" cy="${y}" r="7"/>`+(p.l?`<text class="tb" x="${x}" y="${y-16}" text-anchor="middle">${esc(p.l)}</text>`:'')}
+  return svgW(W,o.ray?80:76,s,o.aria||'number line')}
+
+/* dot plot from a list of values on integer (or step) positions */
+function dotPlotG(vals,min,max,title,step=1,fmtF){const W=340,x0=24,x1=W-24,B=150;const n=Math.round((max-min)/step),sx=v=>x0+(v-min)/(max-min)*(x1-x0);let s='';
+  const cnt={};vals.forEach(v=>{const k=String(r2(v));cnt[k]=(cnt[k]||0)+1});
+  s+=`<line class="ink" x1="${x0-8}" y1="${B}" x2="${x1+8}" y2="${B}"/>`;
+  for(let i=0;i<=n;i++){const v=r2(min+i*step),x=sx(v);s+=`<line class="ink" x1="${x}" y1="${B}" x2="${x}" y2="${B+6}"/><text class="${n>10?'tm':'t'}" x="${x}" y="${B+22}" text-anchor="middle">${esc(fmtF?fmtF(v):fm(v))}</text>`;
+    for(let j=0;j<(cnt[String(v)]||0);j++)s+=`<circle class="dotm" cx="${x}" cy="${B-12-j*16}" r="6.5"/>`}
+  if(title)s+=`<text class="tb" x="${W/2}" y="16" text-anchor="middle">${esc(title)}</text>`;
+  return svgW(W,B+32,s,title||'dot plot')}
+
+/* box plots on one scale; groups [{n:'A',q:[min,q1,med,q3,max]}] */
+function boxPlots(groups,min,max,step,title){const W=340,x0=60,x1=W-20,sx=v=>x0+(v-min)/(max-min)*(x1-x0),rowH=56,T=title?28:8,B=T+groups.length*rowH;let s='';
+  groups.forEach((gp,i)=>{const yc=T+i*rowH+rowH/2,[a,b,c,d,e]=gp.q;
+    s+=`<text class="tb" x="8" y="${yc+5}">${esc(gp.n)}</text><line class="ink" x1="${sx(a)}" y1="${yc}" x2="${sx(b)}" y2="${yc}"/><line class="ink" x1="${sx(d)}" y1="${yc}" x2="${sx(e)}" y2="${yc}"/>`+
+      `<rect class="soft" x="${sx(b)}" y="${yc-14}" width="${sx(d)-sx(b)}" height="28"/><line class="ink" x1="${sx(c)}" y1="${yc-14}" x2="${sx(c)}" y2="${yc+14}"/>`+
+      `<line class="ink" x1="${sx(a)}" y1="${yc-8}" x2="${sx(a)}" y2="${yc+8}"/><line class="ink" x1="${sx(e)}" y1="${yc-8}" x2="${sx(e)}" y2="${yc+8}"/>`});
+  s+=`<line class="ink" x1="${x0}" y1="${B+4}" x2="${x1}" y2="${B+4}"/>`;
+  for(let v=min;v<=max+1e-9;v+=step)s+=`<line class="ink" x1="${sx(v)}" y1="${B+4}" x2="${sx(v)}" y2="${B+10}"/><text class="t" x="${sx(v)}" y="${B+26}" text-anchor="middle">${fm(v)}</text>`;
+  if(title)s+=`<text class="tb" x="${W/2}" y="16" text-anchor="middle">${esc(title)}</text>`;
+  return svgW(W,B+34,s,title||'box plots')}
+
+/* circle graph; parts [{l, p (percent)}] */
+function circleGraph(parts,title){const W=320,H=220,cx=110,cy=118,R=88;let s='',a=-Math.PI/2;const cls=['accf','mk','soft','on','off'];
+  parts.forEach((p,i)=>{const da=p.p/100*2*Math.PI,b=a+da,x1=cx+R*Math.cos(a),y1=cy+R*Math.sin(a),x2=cx+R*Math.cos(b),y2=cy+R*Math.sin(b);
+    s+=`<path class="${cls[i%cls.length]}" stroke="var(--ink)" stroke-width="1.5" d="M${cx} ${cy} L${x1} ${y1} A${R} ${R} 0 ${da>Math.PI?1:0} 1 ${x2} ${y2} Z"/>`;
+    const m=(a+b)/2;s+=`<text class="tb" x="${cx+R*.62*Math.cos(m)}" y="${cy+R*.62*Math.sin(m)+5}" text-anchor="middle">${p.p}%</text>`;
+    s+=`<rect class="${cls[i%cls.length]}" stroke="var(--ink)" x="214" y="${40+i*26}" width="16" height="16"/><text class="t" x="236" y="${53+i*26}">${esc(p.l)}</text>`;a=b});
+  if(title)s+=`<text class="tb" x="${W/2}" y="16" text-anchor="middle">${esc(title)}</text>`;return svgW(W,H,s,title||'circle graph')}
+
+/* labeled polygon from arbitrary points (pixel space); labels on edges; opt heights [[p,q,label]] dashed */
+function shapeFig(P,labels,o={}){const W=o.W||300,H=o.H||190;const cx=P.reduce((a,p)=>a+p[0],0)/P.length,cy=P.reduce((a,p)=>a+p[1],0)/P.length;
+  let s=`<polygon class="poly" points="${P.map(p=>p.join(',')).join(' ')}"/>`;
+  P.forEach((p,i)=>{const q=P[(i+1)%P.length];if(!labels||labels[i]==null)return;let mx=(p[0]+q[0])/2,my=(p[1]+q[1])/2;const ex=q[0]-p[0],ey=q[1]-p[1],el=Math.hypot(ex,ey);let nx=ey/el,ny=-ex/el;if(nx*(mx-cx)+ny*(my-cy)<0){nx=-nx;ny=-ny}
+    const anc=Math.abs(nx)>.6?(nx>0?'start':'end'):'middle';mx+=nx*10;my+=ny*14+5;s+=`<text class="tb" x="${mx}" y="${my}" text-anchor="${anc}">${esc(labels[i])}</text>`});
+  for(const[a,b,l]of o.dash||[]){s+=`<line class="dash" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/>`;if(l)s+=`<text class="tb" x="${(a[0]+b[0])/2+6}" y="${(a[1]+b[1])/2+5}">${esc(l)}</text>`;
+    const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,k=9;s+=`<path class="thin" fill="none" d="M${b[0]-ux*k} ${b[1]-uy*k} l${-uy*k} ${ux*k} l${ux*k} ${uy*k}"/>`}
+  for(const v of o.vlab||[]){const p=Array.isArray(v[0])?v[0]:[v[0],v[1]],l=Array.isArray(v[0])?v[1]:v[2];s+=`<text class="tb" x="${p[0]}" y="${p[1]}" text-anchor="middle">${esc(l)}</text>`}
+  for(const m of o.right||[]){const[a,b,c]=m,k=12,u=[(a[0]-b[0]),(a[1]-b[1])],v=[(c[0]-b[0]),(c[1]-b[1])],lu=Math.hypot(...u),lv=Math.hypot(...v);
+    s+=`<path class="thin" fill="none" d="M${b[0]+u[0]/lu*k} ${b[1]+u[1]/lu*k} l${v[0]/lv*k} ${v[1]/lv*k} l${-u[0]/lu*k} ${-u[1]/lu*k}"/>`}
+  if(o.extra)s+=o.extra;
+  return svgW(W,H,s,o.aria||'figure')}
+
+/* rectangular prism with labels l (front width), w (depth), h (height) */
+function prismFig(l,w,h,o={}){const s=`<path class="solid" d="M40 80 L200 80 L200 170 L40 170 Z"/><path class="solid" d="M40 80 L90 40 L250 40 L200 80 Z"/><path class="solid" d="M200 80 L250 40 L250 130 L200 170 Z"/><path class="hid" d="M40 170 L90 130 L250 130 M90 130 L90 40"/>`+
+  `<text class="tb" x="120" y="190" text-anchor="middle">${esc(l)}</text><text class="tb" x="236" y="164">${esc(w)}</text><text class="tb" x="32" y="130" text-anchor="end">${esc(h)}</text>`;return svgW(300,200,s,o.aria||'rectangular prism')}
+/* triangular prism: triangle base b, triangle height th, prism length len */
+function triPrismFig(b,th,len){const s=`<path class="solid" d="M30 170 L80 60 L130 170 Z"/><path class="solid" d="M80 60 L230 40 L280 150 L130 170 Z"/><path class="hid" d="M30 170 L180 150 L280 150 M180 150 L230 40"/><line class="dash" x1="80" y1="60" x2="80" y2="170"/>`+
+  `<text class="tb" x="80" y="190" text-anchor="middle">${esc(b)}</text><text class="tb" x="86" y="128">${esc(th)}</text><text class="tb" x="215" y="176">${esc(len)}</text>`;return svgW(300,200,s,'triangular prism')}
+/* square/rectangular pyramid with base l×w and height h */
+function pyramidFig(l,w,h){const s=`<path class="solid" d="M40 160 L190 160 L240 125 L150 30 Z"/><path class="solid" d="M40 160 L190 160 L150 30 Z"/><path class="hid" d="M40 160 L90 125 L240 125 M90 125 L150 30"/><line class="dash" x1="150" y1="30" x2="140" y2="142"/>`+
+  `<text class="tb" x="115" y="182" text-anchor="middle">${esc(l)}</text><text class="tb" x="222" y="155">${esc(w)}</text><text class="tb" x="150" y="100">${esc(h)}</text>`;return svgW(280,195,s,'pyramid')}
+/* circle with radius or diameter label */
+function circleFig(lab,diam){const s=`<circle class="soft" cx="130" cy="100" r="88"/><circle class="dotm" cx="130" cy="100" r="3.5"/>`+(diam?`<line class="ink" x1="42" y1="100" x2="218" y2="100"/><text class="tb" x="130" y="90" text-anchor="middle">${esc(lab)}</text>`:`<line class="ink" x1="130" y1="100" x2="218" y2="100"/><text class="tb" x="172" y="90" text-anchor="middle">${esc(lab)}</text>`);return svgW(260,200,s,'circle')}
+/* cube-unit prism drawing (for volume by counting) */
+function cubesFig(l,w,h){const u=18,dx=9,dy=-7;let s='';for(let z=0;z<h;z++)for(let y=w-1;y>=0;y--)for(let x=0;x<l;x++){const X=20+x*u+y*dx,Y=40+(h-z)*u+y*dy+w*7;
+  s+=`<path class="soft" stroke="var(--ink)" stroke-width="1" d="M${X} ${Y} h${u} v${-u} h${-u}Z"/><path class="on" stroke-width="1" d="M${X} ${Y-u} l${dx} ${dy} h${u} l${-dx} ${-dy}Z"/><path class="mk" stroke-width="1" d="M${X+u} ${Y} l${dx} ${dy} v${-u} l${-dx} ${-dy}Z"/>`}
+  const W=40+l*u+w*dx+10,H=60+h*u+w*7;return svgW(W,H,s,`prism made of unit cubes`)}
+
+/* ---------- fraction helpers ---------- */
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1};
+const lcm=(a,b)=>a/gcd(a,b)*b;
+/* simplified fraction text: 7/4 → "7/4" (improper) */
+const frS=(n,d)=>{if(d<0){n=-n;d=-d}const g=gcd(n,d);n/=g;d/=g;return d===1?fm(n):`${n<0?'−':''}${Math.abs(n)}/${d}`};
+/* mixed number text: 7/4 → "1 3/4" */
+const mixS=(n,d)=>{if(d<0){n=-n;d=-d}const g=gcd(n,d);n/=g;d/=g;if(d===1)return fm(n);const s=n<0?'−':'',a=Math.abs(n),w=Math.floor(a/d),r=a%d;return w?`${s}${w} ${r}/${d}`:`${s}${r}/${d}`};
+const frBoth=(n,d)=>{const a=frS(n,d),b=mixS(n,d);return a===b?a:`${b} (${a})`};
+
+/* ---------- figures for K–2 and Grade 4 ---------- */
+/* simple counters: dot, star, square, triangle, heart-ish apple */
+function icon(k,x,y,s=11){if(k==='star'){let p='';for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?s*.45:s;p+=`${x+r*Math.cos(a)},${y+r*Math.sin(a)} `}return`<polygon class="on" points="${p}"/>`}
+  if(k==='sq')return`<rect class="soft" x="${x-s*.85}" y="${y-s*.85}" width="${s*1.7}" height="${s*1.7}" rx="2"/>`;
+  if(k==='tri')return`<polygon class="mk" points="${x},${y-s} ${x+s},${y+s*.8} ${x-s},${y+s*.8}"/>`;
+  if(k==='apple')return`<circle cx="${x}" cy="${y+1}" r="${s*.9}" fill="#d94b3d" stroke="var(--ink)" stroke-width="1.5"/><path d="M${x} ${y-s*.8} q3 -6 7 -7" stroke="var(--ink)" stroke-width="1.6" fill="none"/><ellipse cx="${x+5}" cy="${y-s*.9}" rx="4" ry="2.2" fill="#3c9a4f"/>`;
+  return`<circle class="dotf" cx="${x}" cy="${y}" r="${s*.85}"/>`}
+function objFig(n,k='dot',per=5,aria){const g=30,rows=Math.ceil(n/per)||1,W=Math.min(n,per)*g+20,H=rows*g+20;let s='';for(let i=0;i<n;i++)s+=icon(k,10+g/2+(i%per)*g+(per===5&&n>5?0:0),10+g/2+Math.floor(i/per)*g);
+  return svgW(Math.max(W,60),H,s,aria||`${n} objects`)}
+/* scattered (not in rows) — for counting a set regardless of arrangement */
+function scatterFig(n,k='dot'){const W=300,H=170;let pts=[],s='';let tries=0;while(pts.length<n&&tries<4000){tries++;const x=20+Math.random()*(W-40),y=20+Math.random()*(H-40);if(pts.every(p=>Math.hypot(p[0]-x,p[1]-y)>28))pts.push([x,y])}
+  if(pts.length<n)return objFig(n,k,5);pts.forEach(p=>s+=icon(k,p[0],p[1]));return svgW(W,H,s,`${n} objects`)}
+function tenFrame(n,two){const c=34,W=5*c+20,frames=two||n>10?2:1;let s='';for(let f=0;f<frames;f++){const y0=10+f*(2*c+14);
+  for(let i=0;i<10;i++){const x=10+(i%5)*c,y=y0+Math.floor(i/5)*c;s+=`<rect class="off" x="${x}" y="${y}" width="${c}" height="${c}"/>`;if(f*10+i<n)s+=`<circle class="dotf" cx="${x+c/2}" cy="${y+c/2}" r="${c*.34}"/>`}}
+  return svgW(W,frames*(2*c+14)+6,s,`ten frame showing ${n}`)}
+/* two groups of counters for joining / separating */
+function groupsFig(a,b,k1='dot',k2='star',cross=0){const g=28,per=5;const col=(n,x0,k,cr)=>{let s='';for(let i=0;i<n;i++){const x=x0+(i%per)*g,y=24+Math.floor(i/per)*g;s+=icon(k,x,y);if(i>=n-cr)s+=`<path class="ink" d="M${x-9} ${y-9} L${x+9} ${y+9}"/>`}return s};
+  const wa=Math.min(a,per)*g,wb=b?Math.min(b,per)*g:0,H=Math.max(Math.ceil(a/per),Math.ceil((b||1)/per))*g+20;
+  return svgW(30+wa+(b?40+wb:0),H,col(a,22,k1,cross)+(b?`<text class="big" x="${22+wa+10}" y="${H/2+8}">+</text>`+col(b,22+wa+40,k2,0):''),'groups of objects')}
+/* number bond: whole on top, two parts below */
+function bondFig(w,a,b){const s=`<line class="ink" x1="150" y1="58" x2="85" y2="112"/><line class="ink" x1="150" y1="58" x2="215" y2="112"/><circle class="soft" cx="150" cy="36" r="28"/><circle class="off" cx="80" cy="130" r="26"/><circle class="off" cx="220" cy="130" r="26"/>`+
+  `<text class="big" x="150" y="44" text-anchor="middle">${esc(String(w))}</text><text class="big" x="80" y="138" text-anchor="middle">${esc(String(a))}</text><text class="big" x="220" y="138" text-anchor="middle">${esc(String(b))}</text>`;return svgW(300,166,s,'number bond')}
+/* base-ten blocks: hundreds flats, tens rods, ones cubes */
+function baseTen(h,t,o){const u=7;let x=10,s='';for(let i=0;i<h;i++){s+=`<rect class="soft" x="${x}" y="10" width="${10*u}" height="${10*u}"/>`;for(let j=1;j<10;j++)s+=`<line class="thin" x1="${x+j*u}" y1="10" x2="${x+j*u}" y2="${10+10*u}"/><line class="thin" x1="${x}" y1="${10+j*u}" x2="${x+10*u}" y2="${10+j*u}"/>`;x+=10*u+10}
+  for(let i=0;i<t;i++){s+=`<rect class="on" x="${x}" y="10" width="${u+1}" height="${10*u}"/>`;for(let j=1;j<10;j++)s+=`<line class="thin" x1="${x}" y1="${10+j*u}" x2="${x+u+1}" y2="${10+j*u}"/>`;x+=u+6}
+  x+=6;for(let i=0;i<o;i++){s+=`<rect class="mk" x="${x+(i%3)*(u+4)}" y="${10+10*u-(Math.floor(i/3)+1)*(u+4)}" width="${u+1}" height="${u+1}"/>`}x+=3*(u+4);
+  return svgW(Math.max(x+10,80),10*u+20,s,`${h} hundreds, ${t} tens, ${o} ones`)}
+/* analog clock */
+function clockFig(h,m,digital){const cx=90,cy=90,R=76;let s=`<circle class="off" cx="${cx}" cy="${cy}" r="${R}" stroke-width="3"/>`;
+  for(let i=0;i<60;i++){const a=i*Math.PI/30,r1=R-(i%5?5:10);s+=`<line class="${i%5?'thin':'ink'}" x1="${cx+Math.sin(a)*r1}" y1="${cy-Math.cos(a)*r1}" x2="${cx+Math.sin(a)*(R-1)}" y2="${cy-Math.cos(a)*(R-1)}"/>`}
+  for(let i=1;i<=12;i++){const a=i*Math.PI/6;s+=`<text class="t" x="${cx+Math.sin(a)*(R-22)}" y="${cy-Math.cos(a)*(R-22)+5}" text-anchor="middle">${i}</text>`}
+  const ha=((h%12)+m/60)*Math.PI/6,ma=m*Math.PI/30;s+=`<line class="ink" stroke-width="5" stroke-linecap="round" x1="${cx}" y1="${cy}" x2="${cx+Math.sin(ha)*R*.5}" y2="${cy-Math.cos(ha)*R*.5}" style="stroke-width:5px"/><line class="acc" stroke-linecap="round" x1="${cx}" y1="${cy}" x2="${cx+Math.sin(ma)*R*.8}" y2="${cy-Math.cos(ma)*R*.8}" style="stroke-width:3px"/><circle class="dotm" cx="${cx}" cy="${cy}" r="5"/>`;
+  return svgW(180,180,s,'analog clock')}
+/* ruler with an object (crayon) above it starting at 0 */
+function rulerFig(len,units,unit,label){const u=Math.min(44,280/units),W=units*u+40,x0=20;let s=`<rect class="mk" x="${x0}" y="58" width="${units*u}" height="34"/>`;
+  for(let i=0;i<=units;i++){const x=x0+i*u;s+=`<line class="ink" x1="${x}" y1="58" x2="${x}" y2="72"/><text class="t" x="${x}" y="88" text-anchor="middle">${i}</text>`;if(i<units)s+=`<line class="thin" x1="${x+u/2}" y1="58" x2="${x+u/2}" y2="65"/>`}
+  const L=len*u;s+=`<rect class="accf" x="${x0}" y="24" width="${L-12}" height="20" rx="4"/><path class="accf" d="M${x0+L-12} 24 L${x0+L} 34 L${x0+L-12} 44 Z"/><line class="dash" x1="${x0+L}" y1="40" x2="${x0+L}" y2="58"/>`;
+  s+=`<text class="tm" x="${x0+units*u}" y="104" text-anchor="end">${esc(unit)}</text>`;return svgW(W,110,s,label||'ruler')}
+/* coins: drawn as circles; value text optional */
+const COINS={p:{v:1,r:19,c:'#c97b45',en:'penny',es:'penny (1 centavo)'},n:{v:5,r:21,c:'#c9ced3',en:'nickel',es:'nickel (5 centavos)'},d:{v:10,r:17,c:'#d9dde1',en:'dime',es:'dime (10 centavos)'},q:{v:25,r:24,c:'#c9ced3',en:'quarter',es:'quarter (25 centavos)'}};
+function coinsFig(list,showV=true){let x=12,s='';for(const k of list){const C=COINS[k];s+=`<circle cx="${x+C.r}" cy="34" r="${C.r}" fill="${C.c}" stroke="var(--ink)" stroke-width="1.5"/><circle cx="${x+C.r}" cy="34" r="${C.r-4}" fill="none" stroke="var(--ink)" stroke-width=".6" opacity=".5"/>`+(showV?`<text class="tb" x="${x+C.r}" y="39" text-anchor="middle" style="font-size:13px">${C.v}¢</text>`:'');x+=2*C.r+8}
+  return svgW(Math.max(x+6,60),70,s,'coins')}
+/* regular / irregular polygons */
+function polyPts(n,cx,cy,r,rot=0,irr=0){return Array.from({length:n},(_,i)=>{const a=rot-Math.PI/2+i*2*Math.PI/n,rr=r*(1+(irr?((i*37)%7-3)/12*irr:0));return[cx+rr*Math.cos(a),cy+rr*Math.sin(a)]})}
+const SH2={circle:L('circle','círculo'),triangle:L('triangle','triángulo'),square:L('square','cuadrado'),rectangle:L('rectangle','rectángulo'),rhombus:L('rhombus','rombo'),trapezoid:L('trapezoid','trapecio'),pentagon:L('pentagon','pentágono'),hexagon:L('hexagon','hexágono'),octagon:L('octagon','octágono')};
+function shape2(k,x,y,s,rot=0){if(k==='circle')return`<circle class="soft" cx="${x}" cy="${y}" r="${s}"/>`;
+  const P={triangle:polyPts(3,x,y+s*.15,s*1.1,rot),square:polyPts(4,x,y,s*1.15,rot+Math.PI/4),rectangle:[[-1.5,-.8],[1.5,-.8],[1.5,.8],[-1.5,.8]].map(([a,b])=>[x+(a*Math.cos(rot)-b*Math.sin(rot))*s*.9,y+(a*Math.sin(rot)+b*Math.cos(rot))*s*.9]),
+    rhombus:[[0,-1.2],[.8,0],[0,1.2],[-.8,0]].map(([a,b])=>[x+(a*Math.cos(rot)-b*Math.sin(rot))*s,y+(a*Math.sin(rot)+b*Math.cos(rot))*s]),trapezoid:[[-.6,-.7],[.6,-.7],[1.2,.7],[-1.2,.7]].map(([a,b])=>[x+(a*Math.cos(rot)-b*Math.sin(rot))*s,y+(a*Math.sin(rot)+b*Math.cos(rot))*s]),
+    pentagon:polyPts(5,x,y,s,rot),hexagon:polyPts(6,x,y,s,rot),octagon:polyPts(8,x,y,s,rot)}[k];return`<polygon class="soft" points="${P.map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' ')}"/>`}
+function shapeRow(list,labels){const g=86,W=list.length*g+14;let s='';list.forEach((k,i)=>{const rot=typeof k==='object'?k.r:0,kk=typeof k==='object'?k.k:k;s+=shape2(kk,14+g/2+i*g-7,48,28,rot);if(labels)s+=`<text class="tb" x="${14+g/2+i*g-7}" y="104" text-anchor="middle">${labels[i]}</text>`});return svgW(W,labels?114:96,s,'shapes')}
+function polyFigN(n,irr=0,rot=0){return svgW(200,170,`<polygon class="soft" points="${polyPts(n,100,85,70,rot,irr).map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' ')}"/>`,`polygon with ${n} sides`)}
+/* compare two objects: length bars, height towers or two containers */
+function compareFig(kind,a,b,la='A',lb='B'){let s='';if(kind==='len'){const u=26;s=`<rect class="accf" x="40" y="20" width="${a*u}" height="22" rx="6"/><rect class="on" x="40" y="66" width="${b*u}" height="22" rx="6"/><text class="tb" x="20" y="36">${la}</text><text class="tb" x="20" y="82">${lb}</text><line class="dash" x1="40" y1="10" x2="40" y2="98"/>`;return svgW(Math.max(a,b)*u+60,104,s,'two lengths')}
+  if(kind==='tall'){const u=22,H=Math.max(a,b)*u+40;for(let i=0;i<a;i++)s+=`<rect class="soft" x="40" y="${H-30-(i+1)*u}" width="${u}" height="${u}"/>`;for(let i=0;i<b;i++)s+=`<rect class="mk" x="120" y="${H-30-(i+1)*u}" width="${u}" height="${u}"/>`;
+    s+=`<line class="ink" x1="20" y1="${H-30}" x2="170" y2="${H-30}"/><text class="tb" x="${40+u/2}" y="${H-10}" text-anchor="middle">${la}</text><text class="tb" x="${120+u/2}" y="${H-10}" text-anchor="middle">${lb}</text>`;return svgW(190,H,s,'two towers')}
+  const cup=(x,f,l)=>`<path class="off" d="M${x} 20 L${x+10} 120 L${x+60} 120 L${x+70} 20"/><path fill="var(--accent)" opacity=".55" d="M${x+10-10*(1-f)*0} ${120-100*f} L${x+10} 120 L${x+60} 120 L${x+60+10*(f)} ${120-100*f} Z"/><text class="tb" x="${x+35}" y="142" text-anchor="middle">${l}</text>`;
+  return svgW(220,150,cup(20,a,la)+cup(120,b,lb),'two containers')}
+/* hundred grid (Grade 4) */
+function hundredGrid(n){const g=20,W=10*g+20;let s='';for(let i=0;i<100;i++){const r=Math.floor(i/10),c=i%10;s+=`<rect class="${i<n?'on':'off'}" x="${10+c*g}" y="${10+r*g}" width="${g}" height="${g}"/>`}return svgW(W,W,s,`hundred grid with ${n} shaded`)}
+/* protractor with both scales; ray from the 0 on the right (or left) */
+function protractor(deg,left){const W=340,H=200,cx=170,cy=178,R=150;let s=`<path class="soft" d="M${cx-R} ${cy} A${R} ${R} 0 0 1 ${cx+R} ${cy} Z"/>`;
+  for(let a=0;a<=180;a+=5){const r=Math.PI*a/180,k=a%10===0?14:8;s+=`<line class="thin" x1="${cx+Math.cos(r)*R}" y1="${cy-Math.sin(r)*R}" x2="${cx+Math.cos(r)*(R-k)}" y2="${cy-Math.sin(r)*(R-k)}"/>`;
+    if(a%20===0)s+=`<text class="tm" x="${cx+Math.cos(r)*(R-26)}" y="${cy-Math.sin(r)*(R-26)+4}" text-anchor="middle">${180-a}</text><text class="tm" x="${cx+Math.cos(r)*(R-48)}" y="${cy-Math.sin(r)*(R-48)+4}" text-anchor="middle" style="font-weight:700">${a}</text>`}
+  const ray=a=>{const r=Math.PI*a/180;return`<line class="acc" x1="${cx}" y1="${cy}" x2="${cx+Math.cos(r)*(R+14)}" y2="${cy-Math.sin(r)*(R+14)}" style="stroke-width:3px"/>`};
+  s+=ray(left?180:0)+ray(left?180-deg:deg)+`<circle class="dotm" cx="${cx}" cy="${cy}" r="4"/>`;return svgW(W,H,s,'protractor measuring an angle')}
+
+const G={};
+const M=(en,es)=>({m:es?{en,es}:en});
+const dS=x=>String(+(+x).toFixed(3)).replace('-','−');
+const P_=n=>n<0?`(${dS(n)})`:dS(n);
+const slS=m=>{if(Number.isInteger(m))return dS(m);const d=[2,3,4,5,6].find(d=>Number.isInteger(+(m*d).toFixed(6)));return d?frS(Math.round(m*d),d):dS(m)};
+function lin2(m,b){let s=m===0?'':m===1?'x':m===-1?'−x':slS(m)+'x';if(b!==0){s=s?s+(b<0?' − ':' + ')+dS(Math.abs(b)):dS(b)}else if(!s)s='0';return s}
+const r1=x=>+x.toFixed(1),rtol=a=>Math.max(.06,Math.abs(a)*.006);
+const DEG=Math.PI/180;
+
+/* ---------- Coordinate & transformational geometry ---------- */
+G['G.2B']=()=>{const k=pick(['dist','mid','slope']);
+  if(k==='dist'){const tr=pick([[3,4],[5,12],[6,8],[8,15],[2,3],[1,4],[4,7]]),sx=pick([1,-1]),sy=pick([1,-1]);const x1=ri(-6,3),y1=ri(-6,3),x2=x1+sx*tr[0],y2=y1+sy*tr[1],d=Math.hypot(tr[0],tr[1]),ans=r1(d);
+    return{type:'num',text:L(`What is the distance between ${pt(x1,y1)} and ${pt(x2,y2)}? Round to the nearest tenth.`,`¿Cuál es la distancia entre ${pt(x1,y1)} y ${pt(x2,y2)}? Redondea a la décima más cercana.`),ans,ansText:dS(ans),tol:.051,
+      hint:L('d = √((x₂ − x₁)² + (y₂ − y₁)²). It is the Pythagorean theorem on the coordinate plane.','d = √((x₂ − x₁)² + (y₂ − y₁)²). Es el teorema de Pitágoras en el plano cartesiano.'),
+      g:[N1(L(`x₂ − x₁ = ${x2} − ${P_(x1)} = ?`,`x₂ − x₁ = ${x2} − ${P_(x1)} = ?`),x2-x1,L('Subtract the x-values.','Resta los valores de x.'),{at:dS(x2-x1)}),N1(L(`y₂ − y₁ = ${y2} − ${P_(y1)} = ?`,`y₂ − y₁ = ${y2} − ${P_(y1)} = ?`),y2-y1,L('Subtract the y-values.','Resta los valores de y.'),{at:dS(y2-y1)}),
+        N1(L(`(${dS(x2-x1)})² + (${dS(y2-y1)})² = ?`,`(${dS(x2-x1)})² + (${dS(y2-y1)})² = ?`),tr[0]**2+tr[1]**2,L('Square each, then add.','Eleva cada uno al cuadrado y suma.')),S1(L(`√${tr[0]**2+tr[1]**2} ≈ ?`,`√${tr[0]**2+tr[1]**2} ≈ ?`),ans,L('Take the square root and round.','Saca la raíz cuadrada y redondea.'),{tol:.051,at:dS(ans)})],
+      steps:[{m:`d = √(${tr[0]}² + ${tr[1]}²) = √${tr[0]**2+tr[1]**2} ≈ ${dS(ans)}`}]}}
+  if(k==='mid'){const x1=ri(-8,6),y1=ri(-8,6),x2=x1+2*ri(-5,5),y2=y1+2*ri(-5,5)+1*(Math.random()<.3?1:0);const mx=(x1+x2)/2,my=(y1+y2)/2,M_=pt(mx,my);const m=mc(M_,[pt(x2-x1,y2-y1),pt((x2-x1)/2,(y2-y1)/2),pt(my,mx),pt(x1+x2,y1+y2)].filter(s=>s!==M_));
+    return{type:'mc',mono:true,text:L(`What is the midpoint of the segment with endpoints ${pt(x1,y1)} and ${pt(x2,y2)}?`,`¿Cuál es el punto medio del segmento con extremos ${pt(x1,y1)} y ${pt(x2,y2)}?`),choices:m.choices,ans:m.ans,ansText:M_,
+      hint:L('Midpoint = (average of the x-values, average of the y-values).','Punto medio = (promedio de los valores de x, promedio de los valores de y).'),
+      g:[S1(L(`(${x1} + ${P_(x2)}) ÷ 2 = ?`,`(${x1} + ${P_(x2)}) ÷ 2 = ?`),mx,L('Add, then divide by 2.','Suma y luego divide entre 2.'),{at:dS(mx)}),S1(L(`(${y1} + ${P_(y2)}) ÷ 2 = ?`,`(${y1} + ${P_(y2)}) ÷ 2 = ?`),my,L('Add, then divide by 2.','Suma y luego divide entre 2.'),{at:dS(my)}),S1(L('Midpoint = ?','Punto medio = ?'),m.ans,L('(x, y)','(x, y)'),{choices:m.choices,mono:true})],
+      steps:[{m:`(${dS(mx)}, ${dS(my)})`}]}}
+  const m1=pick([2,3,-2,1/2,-1/3,3/4,-4/3]),perp=Math.random()<.5,m2=perp?-1/m1:m1,neither=Math.random()<.3;const m2b=neither?m1+1:m2;
+  const ax=ri(-5,0),ay=ri(-5,5),run1=Number.isInteger(m1)?2:(m1===1/2||m1===-1/3?(m1===1/2?2:3):(Math.abs(m1)===3/4?4:3)),bx=ax+run1,by=ay+m1*run1;
+  const cx=ri(-5,0),cy=ri(-5,5),den=[1,2,3,4].find(d=>Number.isInteger(+(m2b*d).toFixed(6)))||1,dx=cx+den,dy=cy+m2b*den;
+  const ans=neither?2:perp?1:0;const ch=[L('parallel','paralelos'),L('perpendicular','perpendiculares'),L('neither','ninguno de los dos')];
+  return{type:'mc',text:L(`Line AB passes through A${pt(ax,ay)} and B${pt(bx,by)}. Line CD passes through C${pt(cx,cy)} and D${pt(dx,dy)}. Are the lines parallel, perpendicular or neither?`,`La recta AB pasa por A${pt(ax,ay)} y B${pt(bx,by)}. La recta CD pasa por C${pt(cx,cy)} y D${pt(dx,dy)}. ¿Las rectas son paralelas, perpendiculares o ninguna de las dos?`),choices:ch,ans,ansText:tx(ch[ans]),
+    hint:L('Find both slopes. Equal slopes: parallel. Slopes whose product is −1 (opposite reciprocals): perpendicular.','Halla las dos pendientes. Pendientes iguales: paralelas. Pendientes cuyo producto es −1 (recíprocos opuestos): perpendiculares.'),
+    g:[S1(L('Slope of AB = ?','Pendiente de AB = ?'),m1,L('rise ÷ run','elevación ÷ avance'),{at:slS(m1)}),S1(L('Slope of CD = ?','Pendiente de CD = ?'),m2b,L('rise ÷ run','elevación ÷ avance'),{at:slS(m2b)}),S1(L('So the lines are …','Entonces las rectas son …'),ans,L('Compare the slopes.','Compara las pendientes.'),{choices:ch})],
+    steps:[{m:`m(AB) = ${slS(m1)},  m(CD) = ${slS(m2b)}`},ch[ans]]}};
+
+G['G.2C']=()=>{const m=pick([2,3,-2,-3,1/2,-1/2,1/3,2/3,-3/2]),b=nz(-6,6),perp=Math.random()<.5,mn=perp?-1/m:m;let px=nz(-4,4);if(!Number.isInteger(mn*px))px=[2,3,4,-2,-3,6].find(v=>Number.isInteger(+(mn*v).toFixed(6)))||px;const py=ri(-6,6),bn=+(py-mn*px).toFixed(6);
+  const eq=`y = ${lin2(mn,bn)}`;const ch=mc(eq,[`y = ${lin2(perp?m:-1/m,+(py-(perp?m:-1/m)*px).toFixed(6))}`,`y = ${lin2(mn,b)}`,`y = ${lin2(-mn,+(py+mn*px).toFixed(6))}`,`y = ${lin2(mn,-bn)}`].filter(e=>e!==eq));
+  return{type:'mc',mono:true,text:L(`Which equation describes the line ${perp?'perpendicular':'parallel'} to y = ${lin2(m,b)} that passes through ${pt(px,py)}?`,`¿Qué ecuación describe la recta ${perp?'perpendicular':'paralela'} a y = ${lin2(m,b)} que pasa por ${pt(px,py)}?`),choices:ch.choices,ans:ch.ans,ansText:eq,
+    hint:L('Parallel lines have the same slope. Perpendicular lines have opposite reciprocal slopes. Then use the point to find b.','Las rectas paralelas tienen la misma pendiente. Las perpendiculares tienen pendientes recíprocas opuestas. Luego usa el punto para hallar b.'),
+    g:[S1(L('What is the slope of the new line?','¿Cuál es la pendiente de la nueva recta?'),mn,L(perp?`Flip ${slS(m)} and change its sign.`:'Same slope.',perp?`Voltea ${slS(m)} y cámbiale el signo.`:'La misma pendiente.'),{at:slS(mn)}),
+      S1(L(`${py} = ${slS(mn)}(${dS(px)}) + b. b = ?`,`${py} = ${slS(mn)}(${dS(px)}) + b. b = ?`),bn,L(`b = ${py} − ${P_(mn*px)}`,`b = ${py} − ${P_(mn*px)}`),{at:dS(bn)}),S1(L('Which equation?','¿Cuál ecuación?'),ch.ans,L('y = mx + b','y = mx + b'),{choices:ch.choices,mono:true})],
+    steps:[{m:`m = ${slS(mn)}`},{m:`${py} = ${slS(mn)}(${dS(px)}) + b → b = ${dS(bn)}`},{m:eq}]}};
+
+const TR={tx:(p,a,b)=>[p[0]+a,p[1]+b],rx:p=>[p[0],-p[1]],ry:p=>[-p[0],p[1]],ryx:p=>[p[1],p[0]],r90:p=>[-p[1],p[0]],r180:p=>[-p[0],-p[1]],r270:p=>[p[1],-p[0]],dil:(p,k)=>[p[0]*k,p[1]*k]};
+const TRN={rx:L('a reflection across the x-axis','una reflexión sobre el eje x'),ry:L('a reflection across the y-axis','una reflexión sobre el eje y'),ryx:L('a reflection across the line y = x','una reflexión sobre la recta y = x'),r90:L('a rotation of 90° counterclockwise about the origin','una rotación de 90° en sentido contrario a las manecillas del reloj alrededor del origen'),r180:L('a rotation of 180° about the origin','una rotación de 180° alrededor del origen'),r270:L('a rotation of 90° clockwise about the origin','una rotación de 90° en el sentido de las manecillas del reloj alrededor del origen')};
+const TRR={rx:'(x, y) → (x, −y)',ry:'(x, y) → (−x, y)',ryx:'(x, y) → (y, x)',r90:'(x, y) → (−y, x)',r180:'(x, y) → (−x, −y)',r270:'(x, y) → (y, −x)'};
+G['G.3B']=()=>{const A=[ri(1,5),ri(1,5)],B=[A[0]+ri(1,3),A[1]-ri(1,3)],C=[A[0]+ri(-1,1),A[1]-ri(3,4)];const a=nz(-4,4),b=nz(-4,4);const dil=Math.random()<.3,k2=pick(Object.keys(TRN));const k=pick([2,3,1/2]);
+  const step1=TR.tx(A,a,b),fin=dil?TR.dil(step1,k):TR[k2](step1);const ans=pt(fin[0],fin[1]);
+  const alt=[dil?TR.dil(A,k):TR[k2](A),dil?TR.tx(TR.dil(A,k),a,b):TR.tx(TR[k2](A),a,b),[fin[1],fin[0]],[-fin[0],fin[1]]].map(p=>pt(p[0],p[1])).filter(s=>s!==ans);const m=mc(ans,alt);
+  const second=dil?L(`a dilation with scale factor ${slS(k)} centered at the origin`,`una dilatación con factor de escala ${slS(k)} con centro en el origen`):TRN[k2];
+  return{type:'mc',mono:true,text:L(`Triangle ABC is translated by (x, y) → (x ${a<0?'−':'+'} ${Math.abs(a)}, y ${b<0?'−':'+'} ${Math.abs(b)}), then transformed by ${second.en}. What are the coordinates of A''?`,`El triángulo ABC se traslada con (x, y) → (x ${a<0?'−':'+'} ${Math.abs(a)}, y ${b<0?'−':'+'} ${Math.abs(b)}) y luego se transforma con ${second.es}. ¿Cuáles son las coordenadas de A''?`),
+    disp:()=>plot({xr:[-9,9],yr:[-9,9],xs:1,ys:1,xl:3,yl:3,polys:[{p:[A,B,C],l:['A','B','C'],cx:(A[0]+B[0]+C[0])/3,cy:(A[1]+B[1]+C[1])/3}],aria:'triangle ABC'}),choices:m.choices,ans:m.ans,ansText:ans,
+    hint:L('Do the transformations in order: first the translation, then the second rule, applied to the new point.','Haz las transformaciones en orden: primero la traslación y luego la segunda regla, aplicada al nuevo punto.'),
+    g:[S1(L(`A is ${pt(A[0],A[1])}. After the translation, A' = ?`,`A es ${pt(A[0],A[1])}. Después de la traslación, A' = ?`),0,L(`Add ${a} to x and ${b} to y.`,`Suma ${a} a x y ${b} a y.`),{choices:[pt(step1[0],step1[1]),pt(A[0]-a,A[1]-b),pt(A[0]+b,A[1]+a)].filter((v,i,X)=>X.indexOf(v)===i),mono:true}),
+      S1(L(`Apply the second rule${dil?'':' '+TRR[k2]} to A'. A'' = ?`,`Aplica la segunda regla${dil?'':' '+TRR[k2]} a A'. A'' = ?`),m.ans,L(dil?`Multiply both coordinates by ${slS(k)}.`:TRR[k2],dil?`Multiplica las dos coordenadas por ${slS(k)}.`:TRR[k2]),{choices:m.choices,mono:true})],
+    steps:[{m:`A${pt(A[0],A[1])} → A'${pt(step1[0],step1[1])} → A''${ans}`}]}};
+
+/* ---------- Logical argument: angles ---------- */
+function parallelFig(lab){const s=`<line class="ink" x1="20" y1="60" x2="300" y2="60"/><line class="ink" x1="20" y1="140" x2="300" y2="140"/><line class="acc" x1="90" y1="180" x2="230" y2="20"/>`+
+  `<path class="thin" fill="none" d="M150 55 l8 5 l-8 5 M150 135 l8 5 l-8 5"/>`+lab.map(([x,y,t])=>`<text class="tb" x="${x}" y="${y}" text-anchor="middle">${esc(t)}</text>`).join('');return svgW(320,190,s,'parallel lines cut by a transversal')}
+/* positions of the 8 angles around the two intersections (upper ≈ (195,60), lower ≈ (125,140)) */
+const APOS={1:[178,50],2:[218,50],3:[178,80],4:[218,80],5:[108,130],6:[148,130],7:[108,160],8:[148,160]};
+const AREL=[[1,5,'corr'],[2,6,'corr'],[3,7,'corr'],[4,8,'corr'],[3,6,'alt'],[4,5,'alt'],[1,8,'altx'],[2,7,'altx'],[3,5,'same'],[4,6,'same'],[1,4,'vert'],[2,3,'vert'],[5,8,'vert'],[6,7,'vert'],[1,2,'lin'],[3,4,'lin'],[5,6,'lin'],[7,8,'lin']];
+const RELN={corr:L('corresponding angles (congruent)','ángulos correspondientes (congruentes)'),alt:L('alternate interior angles (congruent)','ángulos alternos internos (congruentes)'),altx:L('alternate exterior angles (congruent)','ángulos alternos externos (congruentes)'),same:L('same-side interior angles (supplementary)','ángulos internos del mismo lado (suplementarios)'),vert:L('vertical angles (congruent)','ángulos opuestos por el vértice (congruentes)'),lin:L('a linear pair (supplementary)','un par lineal (suplementarios)')};
+G['G.6A']=()=>{const[a,b,rel]=pick(AREL);const sup=rel==='same'||rel==='lin';
+  if(Math.random()<.5){const v=ri(35,145),ans=sup?180-v:v;
+    return{type:'num',text:L(`Two parallel lines are cut by a transversal. m∠${a} = ${v}°. What is m∠${b}?`,`Dos rectas paralelas son cortadas por una transversal. m∠${a} = ${v}°. ¿Cuánto mide m∠${b}?`),disp:()=>parallelFig(Object.entries(APOS).map(([k,p])=>[p[0],p[1],k])),ans,ansText:ans+'°',
+      hint:L('Name the angle pair. Corresponding, alternate and vertical angles are congruent. Same-side interior angles and linear pairs add to 180°.','Nombra el par de ángulos. Los correspondientes, alternos y opuestos por el vértice son congruentes. Los internos del mismo lado y los pares lineales suman 180°.'),
+      g:[S1(L(`∠${a} and ∠${b} are …`,`∠${a} y ∠${b} son …`),0,L('Look at where each angle sits.','Mira dónde está cada ángulo.'),{choices:[RELN[rel],...shuf(Object.keys(RELN).filter(r=>r!==rel)).slice(0,2).map(r=>RELN[r])]}),N1(L(`So m∠${b} = ?`,`Entonces m∠${b} = ?`),ans,L(sup?`180 − ${v}`:`Same as ∠${a}.`,sup?`180 − ${v}`:`Igual que ∠${a}.`))],
+      steps:[RELN[rel],{m:sup?`m∠${b} = 180° − ${v}° = ${ans}°`:`m∠${b} = ${ans}°`}]}}
+  let p,q,r,s,x;do{x=ri(5,30);p=pick([2,3,4,5]);q=ri(-20,30);r=pick([1,2,3,6,7]);if(r===p)r++;s=(sup?180-(p*x+q):p*x+q)-r*x}while(p*x+q<20||p*x+q>160);
+  const e1=`(${p}x ${q<0?'−':'+'} ${Math.abs(q)})°`,e2=`(${r}x ${s<0?'−':'+'} ${Math.abs(s)})°`;
+  return{type:'num',text:L(`Two parallel lines are cut by a transversal. m∠${a} = ${e1} and m∠${b} = ${e2}. What is the value of x?`,`Dos rectas paralelas son cortadas por una transversal. m∠${a} = ${e1} y m∠${b} = ${e2}. ¿Cuál es el valor de x?`),disp:()=>parallelFig(Object.entries(APOS).map(([k,pp])=>[pp[0],pp[1],k])),ans:x,ansText:String(x),
+    hint:L('Decide if the angles are congruent (set them equal) or supplementary (add them to 180). Then solve.','Decide si los ángulos son congruentes (iguálalos) o suplementarios (súmalos a 180). Luego resuelve.'),
+    g:[S1(L(`∠${a} and ∠${b} are …`,`∠${a} y ∠${b} son …`),0,L('Look at where each angle sits.','Mira dónde está cada ángulo.'),{choices:[RELN[rel],...shuf(Object.keys(RELN).filter(z=>z!==rel)).slice(0,2).map(z=>RELN[z])]}),
+      S1(L('Which equation?','¿Qué ecuación?'),sup?1:0,L(sup?'Supplementary: they add to 180°.':'Congruent: they are equal.',sup?'Suplementarios: suman 180°.':'Congruentes: son iguales.'),{choices:[`${p}x ${q<0?'−':'+'} ${Math.abs(q)} = ${r}x ${s<0?'−':'+'} ${Math.abs(s)}`,`${p}x ${q<0?'−':'+'} ${Math.abs(q)} + ${r}x ${s<0?'−':'+'} ${Math.abs(s)} = 180`],mono:true}),N1(L('Solve: x = ?','Resuelve: x = ?'),x,L('Collect the x-terms on one side.','Junta los términos con x en un lado.'))],
+    steps:[{m:sup?`(${p}x ${q<0?'−':'+'} ${Math.abs(q)}) + (${r}x ${s<0?'−':'+'} ${Math.abs(s)}) = 180`:`${p}x ${q<0?'−':'+'} ${Math.abs(q)} = ${r}x ${s<0?'−':'+'} ${Math.abs(s)}`},{m:`x = ${x}`}]}};
+
+/* ---------- Triangles & trigonometry ---------- */
+const CRIT=[{k:'SSS',s:3,a:0,g:L('AB ≅ DE, BC ≅ EF and AC ≅ DF','AB ≅ DE, BC ≅ EF y AC ≅ DF')},{k:'SAS',s:2,a:1,g:L('AB ≅ DE, ∠B ≅ ∠E and BC ≅ EF','AB ≅ DE, ∠B ≅ ∠E y BC ≅ EF')},{k:'ASA',s:1,a:2,g:L('∠A ≅ ∠D, AB ≅ DE and ∠B ≅ ∠E','∠A ≅ ∠D, AB ≅ DE y ∠B ≅ ∠E')},
+ {k:'AAS',s:1,a:2,g:L('∠A ≅ ∠D, ∠B ≅ ∠E and BC ≅ EF','∠A ≅ ∠D, ∠B ≅ ∠E y BC ≅ EF')},{k:'HL',s:2,a:1,g:L('∠C and ∠F are right angles, AB ≅ DE (hypotenuses) and AC ≅ DF','∠C y ∠F son ángulos rectos, AB ≅ DE (hipotenusas) y AC ≅ DF')},{k:'none',s:0,a:3,g:L('∠A ≅ ∠D, ∠B ≅ ∠E and ∠C ≅ ∠F','∠A ≅ ∠D, ∠B ≅ ∠E y ∠C ≅ ∠F')},{k:'none',s:2,a:1,g:L('AB ≅ DE, BC ≅ EF and ∠A ≅ ∠D','AB ≅ DE, BC ≅ EF y ∠A ≅ ∠D')}];
+G['G.6B']=()=>{const c=pick(CRIT);const opts=['SSS','SAS','ASA','AAS','HL'];const corr=c.k==='none'?L('Not enough information','No hay suficiente información'):L(c.k,c.k);const m=mc(corr,c.k==='none'?shuf(opts).slice(0,3).map(o=>L(o,o)):[...shuf(opts.filter(o=>o!==c.k)).slice(0,2).map(o=>L(o,o)),L('Not enough information','No hay suficiente información')]);
+  return{type:'mc',text:L(`In △ABC and △DEF, ${c.g.en}. Which reason proves △ABC ≅ △DEF?`,`En △ABC y △DEF, ${c.g.es}. ¿Qué criterio demuestra que △ABC ≅ △DEF?`),choices:m.choices,ans:m.ans,ansText:tx(corr),
+    hint:L('Look at the order of the parts. SAS: the angle is between the two sides. ASA: the side is between the two angles. AAS: the side is not between them. AAA and SSA do not prove congruence.','Mira el orden de las partes. LAL (SAS): el ángulo está entre los dos lados. ALA (ASA): el lado está entre los dos ángulos. AAL (AAS): el lado no está entre ellos. AAA y LLA no prueban congruencia.'),
+    g:[N1(L('How many pairs of congruent SIDES are given?','¿Cuántos pares de LADOS congruentes se dan?'),c.s,L('Count the statements like AB ≅ DE.','Cuenta los enunciados como AB ≅ DE.')),N1(L('How many pairs of congruent ANGLES are given (right angles count)?','¿Cuántos pares de ÁNGULOS congruentes se dan (los ángulos rectos cuentan)?'),c.a,L('Count the statements like ∠A ≅ ∠D.','Cuenta los enunciados como ∠A ≅ ∠D.')),
+      S1(L('Which reason proves congruence?','¿Qué criterio prueba la congruencia?'),m.ans,L(c.k==='none'?'AAA and SSA are not congruence criteria.':`The pattern is ${c.k}.`,c.k==='none'?'AAA y LLA no son criterios de congruencia.':`El patrón es ${c.k}.`),{choices:m.choices})],
+    steps:[c.g,corr]}};
+
+G['G.7B']=()=>{const k=pick(['shadow','nested']);
+  if(k==='shadow'){const h=pick([5,6,5.5]),s=pick([4,8,3,2.5]),S2=ri(10,40),H=r1(h*S2/s);
+    return{type:'num',text:L(`A ${dS(h)}-foot person casts a ${dS(s)}-foot shadow. At the same time, a tree casts a ${S2}-foot shadow. The triangles are similar by AA. How tall is the tree? Round to the nearest tenth.`,`Una persona de ${dS(h)} pies proyecta una sombra de ${dS(s)} pies. Al mismo tiempo, un árbol proyecta una sombra de ${S2} pies. Los triángulos son semejantes por AA. ¿Qué altura tiene el árbol? Redondea a la décima más cercana.`),
+      ans:H,ansText:dS(H)+' ft',tol:.051,hint:L('Set up a proportion: height ÷ shadow is the same for both.','Plantea una proporción: altura ÷ sombra es igual para los dos.'),
+      g:[S1(L('Which proportion is correct?','¿Qué proporción es correcta?'),0,L('Match height to height and shadow to shadow.','Relaciona altura con altura y sombra con sombra.'),{choices:[`${dS(h)}/${dS(s)} = x/${S2}`,`${dS(h)}/${S2} = x/${dS(s)}`],mono:true}),S1(L(`x = ${dS(h)} × ${S2} ÷ ${dS(s)} = ?`,`x = ${dS(h)} × ${S2} ÷ ${dS(s)} = ?`),H,L('Cross-multiply, then divide.','Multiplica en cruz y luego divide.'),{tol:.051,at:dS(H)})],
+      steps:[{m:`${dS(h)}/${dS(s)} = x/${S2}`},{m:`x = ${dS(H)} ft`}]}}
+  const a=ri(3,8),ext=ri(2,8),b=ri(4,10);const AD=a,AB=a+ext,DE=b,BC=r1(b*AB/AD);
+  return{type:'num',text:L(`In △ABC, D is on AB and E is on AC, with DE ∥ BC, so △ADE ~ △ABC. AD = ${AD}, DB = ${ext} and DE = ${DE}. What is BC? Round to the nearest tenth.`,`En △ABC, D está en AB y E está en AC, con DE ∥ BC, así que △ADE ~ △ABC. AD = ${AD}, DB = ${ext} y DE = ${DE}. ¿Cuánto mide BC? Redondea a la décima más cercana.`),
+    disp:()=>shapeFig([[150,20],[30,170],[280,170]],[null,null,null],{W:310,H:190,vlab:[[150,14,'A'],[20,182,'B'],[290,182,'C'],[150-120*AD/AB-10,20+150*AD/AB,'D'],[150+130*AD/AB+12,20+150*AD/AB,'E']],extra:`<line class="acc" x1="${150-120*AD/AB}" y1="${20+150*AD/AB}" x2="${150+130*AD/AB}" y2="${20+150*AD/AB}"/>`,aria:'triangle with a parallel segment'}),
+    ans:BC,ansText:dS(BC),tol:.051,hint:L('The whole side AB matches the small side AD. Use AB/AD = BC/DE.','El lado completo AB corresponde al lado pequeño AD. Usa AB/AD = BC/DE.'),
+    g:[N1(L('AB = AD + DB = ?','AB = AD + DB = ?'),AB,L('Add the two parts.','Suma las dos partes.')),S1(L(`Scale factor AB/AD = ${AB}/${AD} ≈ ?`,`Factor de escala AB/AD = ${AB}/${AD} ≈ ?`),AB/AD,L('Divide.','Divide.'),{tol:.01,at:dS(+(AB/AD).toFixed(3))}),S1(L(`BC = ${DE} × ${AB}/${AD} ≈ ?`,`BC = ${DE} × ${AB}/${AD} ≈ ?`),BC,L('Multiply.','Multiplica.'),{tol:.051,at:dS(BC)})],
+    steps:[{m:`AB = ${AD} + ${ext} = ${AB}`},{m:`BC/${DE} = ${AB}/${AD} → BC ≈ ${dS(BC)}`}]}};
+
+function rtFig(ang,labs){/* right angle at C (bottom right), angle θ at A (bottom left) */const A=[30,160],C=[260,160],B=[260,160-230*Math.tan(ang*DEG)>20?160-230*Math.tan(ang*DEG):30];
+  return shapeFig([A,C,B],labs,{W:310,H:185,right:[[A,C,B]],vlab:[[A[0]-10,A[1]+16,'A'],[C[0]+10,C[1]+16,'C'],[B[0]+12,B[1],'B']],extra:`<text class="tb" x="${A[0]+40}" y="${A[1]-8}">${ang}°</text>`,aria:'right triangle'})}
+G['G.9A']=()=>{const ang=ri(20,70),k=pick(['opp','adj','hyp','ang']);
+  if(k==='ang'){const a=ri(3,12),b=ri(3,12),th=r1(Math.atan(a/b)/DEG);
+    return{type:'num',text:L(`In right triangle ABC, the leg opposite ∠A is ${a} and the leg adjacent to ∠A is ${b}. What is m∠A? Round to the nearest tenth of a degree.`,`En el triángulo rectángulo ABC, el cateto opuesto a ∠A mide ${a} y el cateto adyacente a ∠A mide ${b}. ¿Cuánto mide m∠A? Redondea a la décima de grado más cercana.`),ans:th,ansText:dS(th)+'°',tol:.11,
+      hint:L('Opposite and adjacent → tangent. Use the inverse: A = tan⁻¹(opposite ÷ adjacent).','Opuesto y adyacente → tangente. Usa la inversa: A = tan⁻¹(opuesto ÷ adyacente).'),
+      g:[S1(L('Which ratio uses opposite and adjacent?','¿Qué razón usa opuesto y adyacente?'),2,L('SOH-CAH-TOA','SOH-CAH-TOA'),{choices:['sin','cos','tan'],mono:true}),S1(L(`${a} ÷ ${b} ≈ ?`,`${a} ÷ ${b} ≈ ?`),a/b,L('Divide.','Divide.'),{tol:.006,at:dS(+(a/b).toFixed(3))}),S1(L('tan⁻¹ of that ≈ ? degrees','tan⁻¹ de eso ≈ ? grados'),th,L('Use the calculator in degree mode.','Usa la calculadora en modo de grados.'),{tol:.11,at:dS(th)+'°'})],
+      steps:[{m:`tan A = ${a}/${b}`},{m:`A = tan⁻¹(${a}/${b}) ≈ ${dS(th)}°`}]}}
+  const given=k==='hyp'?pick(['opp','adj']):'hyp',gv=ri(6,25);let ans,fn,eq;
+  if(given==='hyp'){ans=r1(k==='opp'?gv*Math.sin(ang*DEG):gv*Math.cos(ang*DEG));fn=k==='opp'?'sin':'cos';eq=`${fn} ${ang}° = x/${gv}`}
+  else{ans=r1(given==='opp'?gv/Math.sin(ang*DEG):gv/Math.cos(ang*DEG));fn=given==='opp'?'sin':'cos';eq=`${fn} ${ang}° = ${gv}/x`}
+  const labs=k==='opp'?[null,'x',`${gv}`]:k==='adj'?['x',null,`${gv}`]:given==='opp'?[null,`${gv}`,'x']:[`${gv}`,null,'x'];
+  return{type:'num',text:L('In right triangle ABC, find x. Round to the nearest tenth.','En el triángulo rectángulo ABC, halla x. Redondea a la décima más cercana.'),disp:()=>rtFig(ang,labs),ans,ansText:dS(ans),tol:.051,
+    hint:L('From angle A, label the sides opposite, adjacent and hypotenuse. SOH: sin = opp/hyp. CAH: cos = adj/hyp. TOA: tan = opp/adj.','Desde el ángulo A, nombra los lados opuesto, adyacente e hipotenusa. SOH: sen = op/hip. CAH: cos = ady/hip. TOA: tan = op/ady.'),
+    g:[S1(L('Which ratio connects the given side and x?','¿Qué razón relaciona el lado dado y x?'),['sin','cos','tan'].indexOf(fn),L('The hypotenuse is opposite the right angle.','La hipotenusa está frente al ángulo recto.'),{choices:['sin','cos','tan'],mono:true}),S1(L(`${eq}. x ≈ ?`,`${eq}. x ≈ ?`),ans,L(given==='hyp'?'Multiply both sides by the hypotenuse.':'x = side ÷ ratio.',given==='hyp'?'Multiplica los dos lados por la hipotenusa.':'x = lado ÷ razón.'),{tol:.051,at:dS(ans)})],
+    steps:[{m:eq},{m:`x ≈ ${dS(ans)}`}]}};
+
+G['G.9B']=()=>{const k=pick(['py','45','30']);
+  if(k==='py'){const tr=pick([[3,4,5],[5,12,13],[8,15,17],[7,24,25],[6,8,10],[9,12,15]]),m=pick([1,2]);const[a,b,c]=tr.map(v=>v*m);const askLeg=Math.random()<.5;
+    return{type:'num',text:askLeg?L(`A right triangle has a hypotenuse of ${c} and one leg of ${a}. What is the other leg?`,`Un triángulo rectángulo tiene una hipotenusa de ${c} y un cateto de ${a}. ¿Cuánto mide el otro cateto?`):L(`A right triangle has legs of ${a} and ${b}. What is the hypotenuse?`,`Un triángulo rectángulo tiene catetos de ${a} y ${b}. ¿Cuánto mide la hipotenusa?`),ans:askLeg?b:c,ansText:String(askLeg?b:c),
+      hint:L('a² + b² = c², where c is the hypotenuse.','a² + b² = c², donde c es la hipotenusa.'),
+      g:[N1(askLeg?L(`${c}² − ${a}² = ?`,`${c}² − ${a}² = ?`):L(`${a}² + ${b}² = ?`,`${a}² + ${b}² = ?`),askLeg?b*b:c*c,L('Square, then add or subtract.','Eleva al cuadrado y luego suma o resta.')),N1(L(`√${askLeg?b*b:c*c} = ?`,`√${askLeg?b*b:c*c} = ?`),askLeg?b:c,L('Take the square root.','Saca la raíz cuadrada.'))],
+      steps:[{m:askLeg?`b = √(${c}² − ${a}²) = √${b*b} = ${b}`:`c = √(${a}² + ${b}²) = √${c*c} = ${c}`}]}}
+  const s=ri(3,12);
+  if(k==='45'){const corr=`${s}√2`;const m=mc(corr,[`${s}√3`,`${2*s}`,`${s}/√2`.replace(`${s}/√2`,`${s}√2/2`)]);
+    return{type:'mc',mono:true,text:L(`A 45°-45°-90° triangle has legs of length ${s}. What is the length of the hypotenuse?`,`Un triángulo de 45°-45°-90° tiene catetos de longitud ${s}. ¿Cuánto mide la hipotenusa?`),choices:m.choices,ans:m.ans,ansText:corr,
+      hint:L('In a 45°-45°-90° triangle, hypotenuse = leg × √2.','En un triángulo de 45°-45°-90°, hipotenusa = cateto × √2.'),g:[S1(L('In a 45-45-90 triangle, the legs are …','En un triángulo 45-45-90, los catetos son …'),0,L('The two acute angles are equal.','Los dos ángulos agudos son iguales.'),{choices:[L('equal','iguales'),L('different','diferentes')]}),S1(L('Hypotenuse = ?','Hipotenusa = ?'),m.ans,L('leg × √2','cateto × √2'),{choices:m.choices,mono:true})],
+      steps:[{m:`${s} × √2 = ${corr}`}]}}
+  const which=pick(['long','hyp']);const corr=which==='long'?`${s}√3`:`${2*s}`;const m=mc(corr,which==='long'?[`${2*s}`,`${s}√2`,`${s}/2`]:[`${s}√3`,`${s}√2`,`${s*3}`]);
+  return{type:'mc',mono:true,text:L(`In a 30°-60°-90° triangle, the shorter leg is ${s}. What is the length of the ${which==='long'?'longer leg':'hypotenuse'}?`,`En un triángulo de 30°-60°-90°, el cateto menor mide ${s}. ¿Cuánto mide ${which==='long'?'el cateto mayor':'la hipotenusa'}?`),choices:m.choices,ans:m.ans,ansText:corr,
+    hint:L('30-60-90: short leg = s, long leg = s√3, hypotenuse = 2s.','30-60-90: cateto menor = s, cateto mayor = s√3, hipotenusa = 2s.'),g:[S1(L('Which side is opposite the 30° angle?','¿Qué lado está frente al ángulo de 30°?'),0,L('The smallest angle is across from the shortest side.','El ángulo menor está frente al lado más corto.'),{choices:[L('the shorter leg','el cateto menor'),L('the hypotenuse','la hipotenusa')]}),S1(L('So the answer is …','Entonces la respuesta es …'),m.ans,L(which==='long'?'s√3':'2s','s√3 o 2s'),{choices:m.choices,mono:true})],
+    steps:[{m:`s = ${s},  s√3 = ${s}√3,  2s = ${2*s}`}]}};
+
+/* ---------- 2D & 3D measurement ---------- */
+G['G.10B']=()=>{const k=pick([2,3,1/2,4]),w=pick(['per','area','vol']);const base=w==='per'?ri(12,40):w==='area'?ri(10,60):ri(20,90);const f=w==='per'?k:w==='area'?k*k:k**3;const ans=+(base*f).toFixed(3);
+  const N={per:L('perimeter','perímetro'),area:L('area','área'),vol:L('volume','volumen')}[w],U={per:'cm',area:'cm²',vol:'cm³'}[w],sh=w==='vol'?L('A rectangular prism','Un prisma rectangular'):L('A rectangle','Un rectángulo');
+  return{type:'num',text:L(`${sh.en} has a ${N.en} of ${base} ${U}. Every linear dimension is multiplied by ${slS(k)}. What is the new ${N.en}?`,`${sh.es} tiene un${w==='area'?'a':''} ${N.es} de ${base} ${U}. Cada dimensión lineal se multiplica por ${slS(k)}. ¿Cuál es ${w==='area'?'la nueva':'el nuevo'} ${N.es}?`),ans,ansText:dS(ans)+' '+U,
+    hint:L('Scale factor k: perimeter × k, area × k², volume × k³.','Factor de escala k: perímetro × k, área × k², volumen × k³.'),
+    g:[S1(L(`The ${N.en} changes by what factor?`,`¿Por qué factor cambia ${w==='area'?'el área':'el '+N.es}?`),f,L(w==='per'?'Lengths change by k.':w==='area'?'Area uses two dimensions: k².':'Volume uses three dimensions: k³.',w==='per'?'Las longitudes cambian por k.':w==='area'?'El área usa dos dimensiones: k².':'El volumen usa tres dimensiones: k³.'),{at:slS(f)}),S1(L(`${base} × ${slS(f)} = ?`,`${base} × ${slS(f)} = ?`),ans,L('Multiply.','Multiplica.'),{at:dS(ans)})],
+    steps:[{m:`${w==='per'?'k':w==='area'?'k²':'k³'} = ${slS(f)}`},{m:`${base} × ${slS(f)} = ${dS(ans)} ${U}`}]}};
+
+G['G.11B']=()=>{const k=pick(['sector','trap','hexrect']);
+  if(k==='sector'){const r=ri(3,15),th=pick([30,45,60,90,120,135,150,270]),A=r1(th/360*Math.PI*r*r);
+    return{type:'num',text:L(`A sector of a circle has radius ${r} cm and central angle ${th}°. What is its area? Round to the nearest tenth.`,`Un sector circular tiene radio de ${r} cm y ángulo central de ${th}°. ¿Cuál es su área? Redondea a la décima más cercana.`),
+      disp:()=>{const a=th*DEG,x=130+80*Math.cos(-a),y=100+80*Math.sin(-a);return svgW(260,200,`<circle class="off" cx="130" cy="100" r="80"/><path class="soft" d="M130 100 L210 100 A80 80 0 ${th>180?1:0} 0 ${x} ${y} Z"/><text class="tb" x="150" y="94">${th}°</text><text class="tb" x="170" y="118">${r} cm</text>`,'sector')},
+      ans:A,ansText:dS(A)+' cm²',tol:rtol(A),hint:L('Sector area = (central angle ÷ 360) × πr².','Área del sector = (ángulo central ÷ 360) × πr².'),
+      g:[S1(L(`What fraction of the circle is it? ${th}/360 = ?`,`¿Qué fracción del círculo es? ${th}/360 = ?`),th/360,L('Simplify.','Simplifica.'),{tol:.002,at:frS(th,360)}),S1(L(`Area of the whole circle: π × ${r}² ≈ ?`,`Área del círculo completo: π × ${r}² ≈ ?`),Math.PI*r*r,L('Use π.','Usa π.'),{tol:rtol(Math.PI*r*r),at:dS(r1(Math.PI*r*r))}),S1(L('Sector area ≈ ?','Área del sector ≈ ?'),A,L('Multiply the fraction by the whole area.','Multiplica la fracción por el área completa.'),{tol:rtol(A),at:dS(A)})],
+      steps:[{m:`A = ${frS(th,360)} × π(${r})² ≈ ${dS(A)} cm²`}]}}
+  if(k==='trap'){const b1=ri(4,10),b2=b1+ri(2,8),h=ri(3,9),w=b2,h2=ri(3,8);const A1=(b1+b2)*h/2,A2=w*h2,A=A1+A2;
+    return{type:'num',text:L(`A figure is made of a trapezoid on top of a rectangle. The trapezoid has bases ${b1} m and ${b2} m and height ${h} m. The rectangle is ${w} m by ${h2} m. What is the total area?`,`Una figura está formada por un trapecio sobre un rectángulo. El trapecio tiene bases de ${b1} m y ${b2} m y altura de ${h} m. El rectángulo mide ${w} m por ${h2} m. ¿Cuál es el área total?`),
+      ans:A,ansText:fm(A)+' m²',hint:L('Find each area, then add. Trapezoid: A = ½(b₁ + b₂)h.','Halla cada área y luego suma. Trapecio: A = ½(b₁ + b₂)h.'),
+      g:[N1(L(`Trapezoid: ½(${b1} + ${b2})(${h}) = ?`,`Trapecio: ½(${b1} + ${b2})(${h}) = ?`),A1,L('Add the bases, multiply by h, then halve.','Suma las bases, multiplica por h y saca la mitad.')),N1(L(`Rectangle: ${w} × ${h2} = ?`,`Rectángulo: ${w} × ${h2} = ?`),A2,L('Multiply.','Multiplica.')),N1(L('Total = ?','Total = ?'),A,L('Add.','Suma.'))],
+      steps:[{m:`½(${b1} + ${b2})(${h}) = ${fm(A1)}`},{m:`${w} × ${h2} = ${A2}`},{m:`${fm(A1)} + ${A2} = ${fm(A)} m²`}]}}
+  const s=ri(4,10),ap=r1(s/(2*Math.tan(Math.PI/6))),Ah=r1(0.5*6*s*ap),rw=s,rh=ri(5,12),A=r1(Ah+rw*rh);
+  return{type:'num',text:L(`A regular hexagon with side ${s} in. and apothem ${dS(ap)} in. is attached to a ${rw} in. by ${rh} in. rectangle along one side. What is the total area? Round to the nearest tenth.`,`Un hexágono regular de lado ${s} pulg. y apotema ${dS(ap)} pulg. está unido por un lado a un rectángulo de ${rw} pulg. por ${rh} pulg. ¿Cuál es el área total? Redondea a la décima más cercana.`),
+    ans:A,ansText:dS(A)+' in²',tol:.21,hint:L('Regular polygon: A = ½ × apothem × perimeter. Then add the rectangle.','Polígono regular: A = ½ × apotema × perímetro. Luego suma el rectángulo.'),
+    g:[N1(L(`Hexagon perimeter: 6 × ${s} = ?`,`Perímetro del hexágono: 6 × ${s} = ?`),6*s,L('6 equal sides.','6 lados iguales.')),S1(L(`Hexagon area: ½ × ${dS(ap)} × ${6*s} ≈ ?`,`Área del hexágono: ½ × ${dS(ap)} × ${6*s} ≈ ?`),Ah,L('Multiply, then halve.','Multiplica y saca la mitad.'),{tol:.21,at:dS(Ah)}),S1(L(`Add the rectangle ${rw} × ${rh}: total ≈ ?`,`Suma el rectángulo ${rw} × ${rh}: total ≈ ?`),A,L('Add.','Suma.'),{tol:.21,at:dS(A)})],
+    steps:[{m:`½ × ${dS(ap)} × ${6*s} ≈ ${dS(Ah)}`},{m:`${dS(Ah)} + ${rw*rh} = ${dS(A)} in²`}]}};
+
+const SA={prism:L('rectangular prism','prisma rectangular'),cyl:L('cylinder','cilindro'),cone:L('cone','cono'),sph:L('sphere','esfera')};
+G['G.11C']=()=>{const k=pick(['prism','cyl','cone','sph']);let A,g,steps,text,disp=null;
+  if(k==='prism'){const l=ri(3,12),w=ri(2,9),h=ri(2,10);A=2*(l*w+l*h+w*h);text=L(`What is the total surface area of a rectangular prism that is ${l} cm by ${w} cm by ${h} cm?`,`¿Cuál es el área total de un prisma rectangular de ${l} cm por ${w} cm por ${h} cm?`);disp=()=>prismFig(l+' cm',w+' cm',h+' cm');
+    g=[N1(L(`Two ${l} × ${w} faces: 2 × ${l*w} = ?`,`Dos caras de ${l} × ${w}: 2 × ${l*w} = ?`),2*l*w,L('Top and bottom.','Arriba y abajo.')),N1(L(`Two ${l} × ${h} faces + two ${w} × ${h} faces = ?`,`Dos caras de ${l} × ${h} + dos caras de ${w} × ${h} = ?`),2*(l*h+w*h),L('Front, back and the two sides.','Frente, atrás y los dos lados.')),N1(L('Total = ?','Total = ?'),A,L('Add.','Suma.'))];
+    steps=[{m:`SA = 2(${l}·${w} + ${l}·${h} + ${w}·${h}) = ${A} cm²`}]}
+  else if(k==='cyl'){const r=ri(2,9),h=ri(3,15);A=r1(2*Math.PI*r*r+2*Math.PI*r*h);text=L(`What is the total surface area of a cylinder with radius ${r} cm and height ${h} cm? Round to the nearest tenth.`,`¿Cuál es el área total de un cilindro con radio de ${r} cm y altura de ${h} cm? Redondea a la décima más cercana.`);
+    g=[S1(L(`Two circular bases: 2π(${r})² ≈ ?`,`Dos bases circulares: 2π(${r})² ≈ ?`),2*Math.PI*r*r,L('Area of a circle is πr².','El área de un círculo es πr².'),{tol:rtol(2*Math.PI*r*r),at:dS(r1(2*Math.PI*r*r))}),S1(L(`Lateral area: 2π(${r})(${h}) ≈ ?`,`Área lateral: 2π(${r})(${h}) ≈ ?`),2*Math.PI*r*h,L('Circumference × height.','Circunferencia × altura.'),{tol:rtol(2*Math.PI*r*h),at:dS(r1(2*Math.PI*r*h))}),S1(L('Total ≈ ?','Total ≈ ?'),A,L('Add.','Suma.'),{tol:rtol(A),at:dS(A)})];
+    steps=[{m:`SA = 2πr² + 2πrh = 2π(${r})² + 2π(${r})(${h}) ≈ ${dS(A)} cm²`}]}
+  else if(k==='cone'){const tr=pick([[3,4,5],[6,8,10],[5,12,13],[9,12,15]]);const r=tr[0],l=tr[2];A=r1(Math.PI*r*r+Math.PI*r*l);text=L(`A cone has radius ${r} in. and slant height ${l} in. What is its total surface area? Round to the nearest tenth.`,`Un cono tiene radio de ${r} pulg. y generatriz de ${l} pulg. ¿Cuál es su área total? Redondea a la décima más cercana.`);
+    g=[S1(L(`Base: π(${r})² ≈ ?`,`Base: π(${r})² ≈ ?`),Math.PI*r*r,L('πr²','πr²'),{tol:rtol(Math.PI*r*r),at:dS(r1(Math.PI*r*r))}),S1(L(`Lateral: π(${r})(${l}) ≈ ?`,`Lateral: π(${r})(${l}) ≈ ?`),Math.PI*r*l,L('πrℓ, with ℓ the slant height.','πrℓ, con ℓ la generatriz.'),{tol:rtol(Math.PI*r*l),at:dS(r1(Math.PI*r*l))}),S1(L('Total ≈ ?','Total ≈ ?'),A,L('Add.','Suma.'),{tol:rtol(A),at:dS(A)})];
+    steps=[{m:`SA = πr² + πrℓ ≈ ${dS(A)} in²`}]}
+  else{const r=ri(2,12);A=r1(4*Math.PI*r*r);text=L(`What is the surface area of a sphere with radius ${r} m? Round to the nearest tenth.`,`¿Cuál es el área de la superficie de una esfera con radio de ${r} m? Redondea a la décima más cercana.`);
+    g=[N1(L(`r² = ?`,`r² = ?`),r*r,L('Square the radius.','Eleva el radio al cuadrado.')),S1(L(`4π × ${r*r} ≈ ?`,`4π × ${r*r} ≈ ?`),A,L('SA = 4πr²','SA = 4πr²'),{tol:rtol(A),at:dS(A)})];steps=[{m:`SA = 4π(${r})² ≈ ${dS(A)} m²`}]}
+  return{type:'num',text,disp,ans:A,ansText:dS(A),tol:k==='prism'?.001:rtol(A),hint:L('Surface area = the sum of the areas of all faces (and curved surfaces).','Área total = la suma de las áreas de todas las caras (y superficies curvas).'),g,steps}};
+
+G['G.11D']=()=>{const k=pick(['cyl','cone','sph','pyr','comp']);let V,text,g,steps,disp=null;
+  if(k==='cyl'){const r=ri(2,9),h=ri(3,15);V=r1(Math.PI*r*r*h);text=L(`What is the volume of a cylinder with radius ${r} cm and height ${h} cm? Round to the nearest tenth.`,`¿Cuál es el volumen de un cilindro con radio de ${r} cm y altura de ${h} cm? Redondea a la décima más cercana.`);
+    g=[S1(L(`Base area: π(${r})² ≈ ?`,`Área de la base: π(${r})² ≈ ?`),Math.PI*r*r,L('B = πr²','B = πr²'),{tol:rtol(Math.PI*r*r),at:dS(r1(Math.PI*r*r))}),S1(L(`V = B × ${h} ≈ ?`,`V = B × ${h} ≈ ?`),V,L('V = Bh','V = Bh'),{tol:rtol(V),at:dS(V)})];steps=[{m:`V = πr²h = π(${r})²(${h}) ≈ ${dS(V)} cm³`}]}
+  else if(k==='cone'){const r=ri(2,9),h=ri(3,15);V=r1(Math.PI*r*r*h/3);text=L(`What is the volume of a cone with radius ${r} cm and height ${h} cm? Round to the nearest tenth.`,`¿Cuál es el volumen de un cono con radio de ${r} cm y altura de ${h} cm? Redondea a la décima más cercana.`);
+    g=[S1(L(`Base area: π(${r})² ≈ ?`,`Área de la base: π(${r})² ≈ ?`),Math.PI*r*r,L('B = πr²','B = πr²'),{tol:rtol(Math.PI*r*r),at:dS(r1(Math.PI*r*r))}),S1(L(`V = ⅓ × B × ${h} ≈ ?`,`V = ⅓ × B × ${h} ≈ ?`),V,L('A cone is ⅓ of the cylinder.','Un cono es ⅓ del cilindro.'),{tol:rtol(V),at:dS(V)})];steps=[{m:`V = ⅓πr²h ≈ ${dS(V)} cm³`}]}
+  else if(k==='sph'){const r=ri(2,10);V=r1(4/3*Math.PI*r**3);text=L(`What is the volume of a sphere with radius ${r} in.? Round to the nearest tenth.`,`¿Cuál es el volumen de una esfera con radio de ${r} pulg.? Redondea a la décima más cercana.`);
+    g=[N1(L('r³ = ?','r³ = ?'),r**3,L('Cube the radius.','Eleva el radio al cubo.')),S1(L(`V = 4/3 × π × ${r**3} ≈ ?`,`V = 4/3 × π × ${r**3} ≈ ?`),V,L('V = 4/3 πr³','V = 4/3 πr³'),{tol:rtol(V),at:dS(V)})];steps=[{m:`V = 4/3 π(${r})³ ≈ ${dS(V)} in³`}]}
+  else if(k==='pyr'){const s=ri(3,12);let h=ri(3,15);if((s*s*h)%3)h=3*ri(1,5);V=s*s*h/3;text=L(`A square pyramid has base edges of ${s} ft and a height of ${h} ft. What is its volume?`,`Una pirámide cuadrangular tiene aristas de la base de ${s} pies y una altura de ${h} pies. ¿Cuál es su volumen?`);disp=()=>pyramidFig(s+' ft',s+' ft',h+' ft');
+    g=[N1(L(`B = ${s}² = ?`,`B = ${s}² = ?`),s*s,L('Square base.','Base cuadrada.')),N1(L(`V = ⅓ × ${s*s} × ${h} = ?`,`V = ⅓ × ${s*s} × ${h} = ?`),V,L('V = ⅓Bh','V = ⅓Bh'))];steps=[{m:`V = ⅓(${s*s})(${h}) = ${V} ft³`}]}
+  else{const r=ri(2,6),h=ri(4,12);const Vc=Math.PI*r*r*h,Vh=2/3*Math.PI*r**3;V=r1(Vc+Vh);text=L(`A silo is a cylinder with radius ${r} m and height ${h} m, topped by a hemisphere with the same radius. What is its total volume? Round to the nearest tenth.`,`Un silo es un cilindro de radio ${r} m y altura ${h} m, con una semiesfera del mismo radio encima. ¿Cuál es su volumen total? Redondea a la décima más cercana.`);
+    g=[S1(L(`Cylinder: π(${r})²(${h}) ≈ ?`,`Cilindro: π(${r})²(${h}) ≈ ?`),Vc,L('πr²h','πr²h'),{tol:rtol(Vc),at:dS(r1(Vc))}),S1(L(`Hemisphere: ½ × 4/3 π(${r})³ ≈ ?`,`Semiesfera: ½ × 4/3 π(${r})³ ≈ ?`),Vh,L('Half of a sphere.','La mitad de una esfera.'),{tol:rtol(Vh),at:dS(r1(Vh))}),S1(L('Total ≈ ?','Total ≈ ?'),V,L('Add.','Suma.'),{tol:rtol(V),at:dS(V)})];steps=[{m:`${dS(r1(Vc))} + ${dS(r1(Vh))} ≈ ${dS(V)} m³`}]}
+  return{type:'num',text,disp,ans:V,ansText:dS(V),tol:k==='pyr'?.001:rtol(V),hint:L('Prism/cylinder: V = Bh. Pyramid/cone: V = ⅓Bh. Sphere: V = 4/3 πr³.','Prisma/cilindro: V = Bh. Pirámide/cono: V = ⅓Bh. Esfera: V = 4/3 πr³.'),g,steps}};
+
+/* ---------- Probability ---------- */
+G['G.13C']=()=>{const k=pick(['with','without','indep']);
+  if(k==='indep'){const a=pick([2,3,4,6]),b=pick([4,5,6,8,10]);const P=1/(a*b)*ri(1,1);const fa=ri(1,a-1)||1,fb=ri(1,b-1);const pa=fa/a,pb=fb/b,ans=pa*pb;
+    return{type:'num',text:L(`Event A has probability ${frS(fa,a)} and event B has probability ${frS(fb,b)}. A and B are independent. What is P(A and B)? (Fraction or decimal.)`,`El evento A tiene probabilidad ${frS(fa,a)} y el evento B tiene probabilidad ${frS(fb,b)}. A y B son independientes. ¿Cuánto es P(A y B)? (Fracción o decimal.)`),ans,ansText:frS(fa*fb,a*b),tol:.001,
+      hint:L('For independent events, P(A and B) = P(A) × P(B).','Para eventos independientes, P(A y B) = P(A) × P(B).'),g:[S1(L('Independent means …','Independientes significa …'),0,L('One does not change the other.','Uno no cambia al otro.'),{choices:[L('one event does not affect the other','un evento no afecta al otro'),L('they cannot both happen','no pueden ocurrir los dos')]}),S1(L(`${frS(fa,a)} × ${frS(fb,b)} = ?`,`${frS(fa,a)} × ${frS(fb,b)} = ?`),ans,L('Multiply.','Multiplica.'),{tol:.001,at:frS(fa*fb,a*b)})],
+      steps:[{m:`${frS(fa,a)} × ${frS(fb,b)} = ${frS(fa*fb,a*b)}`}]}}
+  const r=ri(3,8),bl=ri(3,8),T=r+bl,repl=k==='with';const n1=r,n2=repl?r:r-1,d2=repl?T:T-1,ans=n1*n2/(T*d2);
+  return{type:'num',text:L(`A bag has ${r} red and ${bl} blue marbles. Two marbles are drawn ${repl?'WITH':'WITHOUT'} replacement. What is the probability that both are red? (Fraction or decimal.)`,`Una bolsa tiene ${r} canicas rojas y ${bl} azules. Se sacan dos canicas ${repl?'CON':'SIN'} reemplazo. ¿Cuál es la probabilidad de que las dos sean rojas? (Fracción o decimal.)`),ans,ansText:frS(n1*n2,T*d2),tol:.001,
+    hint:L(repl?'With replacement, the second draw is the same as the first: the events are independent.':'Without replacement, one red marble is gone before the second draw: the events are dependent.',repl?'Con reemplazo, la segunda extracción es igual a la primera: los eventos son independientes.':'Sin reemplazo, falta una canica roja en la segunda extracción: los eventos son dependientes.'),
+    g:[S1(L('P(first red) = ?','P(primera roja) = ?'),r/T,L(`${r} red out of ${T}.`,`${r} rojas de ${T}.`),{tol:.001,at:`${r}/${T}`}),S1(L('P(second red) = ?','P(segunda roja) = ?'),n2/d2,L(repl?'The marble was put back.':'One red marble is gone.',repl?'La canica se regresó.':'Falta una canica roja.'),{tol:.001,at:`${n2}/${d2}`}),S1(L('Multiply: P(both red) = ?','Multiplica: P(las dos rojas) = ?'),ans,L('Multiply the two probabilities.','Multiplica las dos probabilidades.'),{tol:.001,at:frS(n1*n2,T*d2)})],
+    steps:[{m:`${r}/${T} × ${n2}/${d2} = ${frS(n1*n2,T*d2)}`}]}};
+
+const CATS=[
+ {id:'coord',items:'',n:L('Coordinate & transformational geometry','Geometría de coordenadas y transformaciones'),sk:['G.2B','G.2C','G.3B']},
+ {id:'logic',items:'',n:L('Angles & logical reasoning','Ángulos y razonamiento lógico'),sk:['G.6A']},
+ {id:'tri',items:'',n:L('Triangles & trigonometry','Triángulos y trigonometría'),sk:['G.6B','G.7B','G.9A','G.9B']},
+ {id:'meas',items:'',n:L('Measurement of 2-D & 3-D figures','Medición de figuras 2D y 3D'),sk:['G.10B','G.11B','G.11C','G.11D']},
+ {id:'prob',items:'',n:L('Probability','Probabilidad'),sk:['G.13C']}];
+const NAMES={'G.2B':L('Distance, midpoint & slope','Distancia, punto medio y pendiente'),'G.2C':L('Parallel & perpendicular lines','Rectas paralelas y perpendiculares'),'G.3B':L('Compositions of transformations','Composiciones de transformaciones'),
+ 'G.6A':L('Angles & parallel lines','Ángulos y rectas paralelas'),'G.6B':L('Triangle congruence','Congruencia de triángulos'),'G.7B':L('Similar triangles (AA)','Triángulos semejantes (AA)'),'G.9A':L('Trigonometric ratios','Razones trigonométricas'),
+ 'G.9B':L('Pythagorean theorem & special right triangles','Teorema de Pitágoras y triángulos rectángulos especiales'),'G.10B':L('Dimension changes','Cambios en las dimensiones'),'G.11B':L('Area of composite figures','Área de figuras compuestas'),
+ 'G.11C':L('Surface area','Área de superficie'),'G.11D':L('Volume','Volumen'),'G.13C':L('Independent & dependent events','Eventos independientes y dependientes')};
+
+const LES={
+'G.2B':{idea:[L('Three formulas connect algebra and geometry on the coordinate plane:','Tres fórmulas conectan el álgebra y la geometría en el plano cartesiano:'),
+  M('distance: d = √((x₂ − x₁)² + (y₂ − y₁)²)\nmidpoint: ((x₁ + x₂)/2, (y₁ + y₂)/2)\nslope: m = (y₂ − y₁)/(x₂ − x₁)','distancia: d = √((x₂ − x₁)² + (y₂ − y₁)²)\npunto medio: ((x₁ + x₂)/2, (y₁ + y₂)/2)\npendiente: m = (y₂ − y₁)/(x₂ − x₁)'),
+  L('Use them to verify relationships: congruent segments have equal lengths; parallel lines have equal slopes; perpendicular slopes multiply to −1.','Úsalas para verificar relaciones: los segmentos congruentes tienen la misma longitud; las rectas paralelas tienen la misma pendiente; las pendientes perpendiculares multiplicadas dan −1.')],
+  vocab:[['distance formula','fórmula de la distancia'],['midpoint','punto medio'],['slope','pendiente'],['perpendicular','perpendicular']],watch:L('Square the differences before adding. (−3)² = 9, not −9.','Eleva las diferencias al cuadrado antes de sumar. (−3)² = 9, no −9.')},
+'G.2C':{idea:[L('Parallel lines have the same slope. Perpendicular lines have opposite reciprocal slopes.','Las rectas paralelas tienen la misma pendiente. Las perpendiculares tienen pendientes recíprocas opuestas.'),M('m = 2/3 → parallel 2/3, perpendicular −3/2','m = 2/3 → paralela 2/3, perpendicular −3/2'),
+  L('Then substitute the given point into y = mx + b to find b.','Luego sustituye el punto dado en y = mx + b para hallar b.')],
+  vocab:[['parallel','paralela'],['perpendicular','perpendicular'],['opposite reciprocal','recíproco opuesto'],['y-intercept','intersección con el eje y']],watch:L('For perpendicular lines, change BOTH the sign and flip the fraction.','Para rectas perpendiculares, cambia el signo Y voltea la fracción.')},
+'G.3B':{idea:[L('A composition applies one transformation, then another, to the image.','Una composición aplica una transformación y luego otra a la imagen.'),
+  M('translation:      (x, y) → (x + a, y + b)\nreflect x-axis:   (x, y) → (x, −y)\nreflect y-axis:   (x, y) → (−x, y)\nreflect y = x:    (x, y) → (y, x)\nrotate 90° ccw:   (x, y) → (−y, x)\nrotate 180°:      (x, y) → (−x, −y)\ndilation k:       (x, y) → (kx, ky)','traslación:          (x, y) → (x + a, y + b)\nreflexión eje x:     (x, y) → (x, −y)\nreflexión eje y:     (x, y) → (−x, y)\nreflexión y = x:     (x, y) → (y, x)\nrotación 90° antih.: (x, y) → (−y, x)\nrotación 180°:       (x, y) → (−x, −y)\ndilatación k:        (x, y) → (kx, ky)'),
+  L("Order matters. A'' means the image after two transformations.","El orden importa. A'' es la imagen después de dos transformaciones.")],
+  vocab:[['translation','traslación'],['reflection','reflexión'],['rotation','rotación'],['dilation','dilatación']],watch:L('Apply the second rule to A\', not to the original A.','Aplica la segunda regla a A\', no a la A original.')},
+'G.6A':{idea:[L('When parallel lines are cut by a transversal, special angle pairs form.','Cuando una transversal corta rectas paralelas, se forman pares especiales de ángulos.'),
+  M('congruent: corresponding, alternate interior, alternate exterior, vertical\nsupplementary (sum 180°): same-side interior, linear pair','congruentes: correspondientes, alternos internos, alternos externos, opuestos por el vértice\nsuplementarios (suman 180°): internos del mismo lado, par lineal'),
+  L('With algebraic expressions, set congruent angles equal, or set supplementary angles to add to 180, and solve.','Con expresiones algebraicas, iguala los ángulos congruentes o haz que los suplementarios sumen 180, y resuelve.')],
+  vocab:[['transversal','transversal'],['vertical angles','ángulos opuestos por el vértice'],['supplementary','suplementarios'],['corresponding','correspondientes']],watch:L('Same-side interior angles are NOT equal; they add to 180°.','Los ángulos internos del mismo lado NO son iguales; suman 180°.')},
+'G.6B':{idea:[L('Two triangles are congruent if these parts match:','Dos triángulos son congruentes si coinciden estas partes:'),
+  M('SSS: three sides\nSAS: two sides and the angle between them\nASA: two angles and the side between them\nAAS: two angles and a side not between them\nHL: hypotenuse and a leg of right triangles','LLL (SSS): tres lados\nLAL (SAS): dos lados y el ángulo entre ellos\nALA (ASA): dos ángulos y el lado entre ellos\nAAL (AAS): dos ángulos y un lado que no está entre ellos\nHC (HL): hipotenusa y un cateto en triángulos rectángulos'),
+  L('AAA and SSA do NOT prove congruence.','AAA y LLA NO prueban congruencia.')],
+  vocab:[['congruent','congruente'],['included angle','ángulo incluido'],['hypotenuse','hipotenusa'],['leg','cateto']],watch:L('Check that the angle is really between the two sides before you choose SAS.','Revisa que el ángulo esté realmente entre los dos lados antes de elegir LAL.')},
+'G.7B':{idea:[L('If two angles of one triangle are congruent to two angles of another, the triangles are similar (AA).','Si dos ángulos de un triángulo son congruentes con dos ángulos de otro, los triángulos son semejantes (AA).'),
+  L('Corresponding sides of similar triangles are proportional, so set up a proportion and solve.','Los lados correspondientes de triángulos semejantes son proporcionales, así que plantea una proporción y resuelve.'),M('small/large = small/large\n5/4 = x/20 → x = 25')],
+  vocab:[['similar','semejante'],['proportion','proporción'],['corresponding sides','lados correspondientes'],['scale factor','factor de escala']],watch:L('When a segment is split into parts, use the WHOLE side for the big triangle.','Cuando un segmento está dividido en partes, usa el lado COMPLETO para el triángulo grande.')},
+'G.9A':{idea:[L('In a right triangle, name the sides from the angle you are using: opposite, adjacent and hypotenuse.','En un triángulo rectángulo, nombra los lados desde el ángulo que usas: opuesto, adyacente e hipotenusa.'),
+  M('SOH: sin θ = opposite/hypotenuse\nCAH: cos θ = adjacent/hypotenuse\nTOA: tan θ = opposite/adjacent','SOH: sen θ = opuesto/hipotenusa\nCAH: cos θ = adyacente/hipotenusa\nTOA: tan θ = opuesto/adyacente'),
+  L('To find an angle, use the inverse: θ = tan⁻¹(opposite/adjacent). Make sure the calculator is in degree mode.','Para hallar un ángulo, usa la inversa: θ = tan⁻¹(opuesto/adyacente). Asegúrate de que la calculadora esté en modo de grados.')],
+  vocab:[['sine','seno'],['cosine','coseno'],['tangent','tangente'],['hypotenuse','hipotenusa']],watch:L('When x is in the denominator, divide: x = side ÷ ratio.','Cuando x está en el denominador, divide: x = lado ÷ razón.')},
+'G.9B':{idea:[L('Pythagorean theorem: a² + b² = c², where c is the hypotenuse. Common triples: 3-4-5, 5-12-13, 8-15-17.','Teorema de Pitágoras: a² + b² = c², donde c es la hipotenusa. Ternas comunes: 3-4-5, 5-12-13, 8-15-17.'),
+  M('45°-45°-90°:  leg s, leg s, hypotenuse s√2\n30°-60°-90°:  short leg s, long leg s√3, hypotenuse 2s','45°-45°-90°:  cateto s, cateto s, hipotenusa s√2\n30°-60°-90°:  cateto menor s, cateto mayor s√3, hipotenusa 2s')],
+  vocab:[['Pythagorean theorem','teorema de Pitágoras'],['hypotenuse','hipotenusa'],['Pythagorean triple','terna pitagórica'],['special right triangle','triángulo rectángulo especial']],watch:L('In a 30-60-90 triangle, the hypotenuse is 2s, not s√2.','En un triángulo 30-60-90, la hipotenusa es 2s, no s√2.')},
+'G.10B':{idea:[L('If every linear dimension is multiplied by k:','Si cada dimensión lineal se multiplica por k:'),M('perimeter × k\narea × k²\nvolume × k³','perímetro × k\nárea × k²\nvolumen × k³'),
+  L('Example: doubling the sides of a cube (k = 2) makes the volume 8 times as large.','Ejemplo: duplicar las aristas de un cubo (k = 2) hace el volumen 8 veces mayor.')],
+  vocab:[['scale factor','factor de escala'],['linear dimension','dimensión lineal'],['proportional change','cambio proporcional'],['volume','volumen']],watch:L('Doubling the sides does NOT double the area. It multiplies it by 4.','Duplicar los lados NO duplica el área. La multiplica por 4.')},
+'G.11B':{idea:[L('Split a composite figure into shapes you know, find each area and add (or subtract a hole).','Divide una figura compuesta en figuras conocidas, halla cada área y suma (o resta un hueco).'),
+  M('trapezoid: ½(b₁ + b₂)h\nregular polygon: ½ × apothem × perimeter\nsector: (θ/360) × πr²','trapecio: ½(b₁ + b₂)h\npolígono regular: ½ × apotema × perímetro\nsector: (θ/360) × πr²')],
+  vocab:[['composite figure','figura compuesta'],['apothem','apotema'],['sector','sector'],['central angle','ángulo central']],watch:L('A sector uses the fraction θ/360 of the WHOLE circle\'s area.','Un sector usa la fracción θ/360 del área del círculo COMPLETO.')},
+'G.11C':{idea:[L('Surface area is the total area of all the surfaces of a solid. Lateral area leaves out the bases.','El área total es la suma de las áreas de todas las superficies de un cuerpo. El área lateral no incluye las bases.'),
+  M('prism: 2B + Ph\ncylinder: 2πr² + 2πrh\ncone: πr² + πrℓ (ℓ = slant height)\nsphere: 4πr²','prisma: 2B + Ph\ncilindro: 2πr² + 2πrh\ncono: πr² + πrℓ (ℓ = generatriz)\nesfera: 4πr²')],
+  vocab:[['surface area','área total'],['lateral area','área lateral'],['slant height','generatriz'],['net','plantilla (red)']],watch:L('For a cone, use the slant height ℓ, not the vertical height.','En un cono, usa la generatriz ℓ, no la altura vertical.')},
+'G.11D':{idea:[L('Volume measures the space inside a solid, in cubic units.','El volumen mide el espacio dentro de un cuerpo, en unidades cúbicas.'),
+  M('prism, cylinder: V = Bh\npyramid, cone:   V = ⅓Bh\nsphere:          V = 4/3 πr³','prisma, cilindro: V = Bh\npirámide, cono:   V = ⅓Bh\nesfera:           V = 4/3 πr³'),L('For composite solids, add (or subtract) the volumes of the parts. A hemisphere is half a sphere.','Para cuerpos compuestos, suma (o resta) los volúmenes de las partes. Una semiesfera es la mitad de una esfera.')],
+  vocab:[['volume','volumen'],['cubic units','unidades cúbicas'],['hemisphere','semiesfera'],['base area','área de la base']],watch:L('B is the area of the base, not a side length.','B es el área de la base, no la longitud de un lado.')},
+'G.13C':{idea:[L('Two events are independent if one does not change the probability of the other.','Dos eventos son independientes si uno no cambia la probabilidad del otro.'),
+  M('independent: P(A and B) = P(A) × P(B)'),L('Drawing WITH replacement keeps the events independent. WITHOUT replacement, the second probability changes: the events are dependent.','Sacar CON reemplazo mantiene los eventos independientes. SIN reemplazo, la segunda probabilidad cambia: los eventos son dependientes.'),
+  M('5 red, 3 blue, two draws without replacement:\nP(red, red) = 5/8 × 4/7 = 20/56 = 5/14','5 rojas, 3 azules, dos extracciones sin reemplazo:\nP(roja, roja) = 5/8 × 4/7 = 20/56 = 5/14')],
+  vocab:[['independent','independiente'],['dependent','dependiente'],['with replacement','con reemplazo'],['without replacement','sin reemplazo']],watch:L('Without replacement, both the favorable count and the total go down by 1.','Sin reemplazo, tanto los casos favorables como el total bajan 1.')}};
+/* ---------- Listen (read aloud) — on for K–2. Uses the browser's own voices; nothing is sent anywhere. ---------- */
+const CAN_SPEAK=!!GR.listen&&typeof window!=='undefined'&&'speechSynthesis' in window&&typeof SpeechSynthesisUtterance!=='undefined';
+const SAY_WORDS={en:[[/×/g,' times '],[/÷/g,' divided by '],[/−/g,' minus '],[/\+/g,' plus '],[/=/g,' equals '],[/</g,' is less than '],[/>/g,' is greater than '],[/¢/g,' cents'],[/_{2,}|□/g,' blank '],[/\?(?=\s|$)/g,'?']],
+ es:[[/×/g,' por '],[/÷/g,' entre '],[/−/g,' menos '],[/\+/g,' más '],[/=/g,' es igual a '],[/</g,' es menor que '],[/>/g,' es mayor que '],[/¢/g,' centavos'],[/_{2,}|□/g,' espacio en blanco '],[/\?(?=\s|$)/g,'?']]};
+function sayQ(q){let s=tx(q.text);
+  if(q.type==='mc'&&q.choices){const ch=q.choices.map(c=>tx(c));s+=S.lang==='es'?` Las opciones son: ${ch.join('; ')}.`:` The choices are: ${ch.join('; ')}.`}
+  return s}
+function sayBtn(text){if(!CAN_SPEAK||!text)return'';const lab=S.lang==='es'?'Escuchar':'Listen';
+  return`<button class="listen" type="button" data-say="${esc(text)}" aria-label="${lab}"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6h3l4-3v10L5 10H2z" fill="currentColor"/><path d="M11 5.5a3.5 3.5 0 0 1 0 5M12.8 3.5a6 6 0 0 1 0 9" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg><span>${lab}</span></button>`}
+let sayVoices=[];function loadVoices(){try{sayVoices=speechSynthesis.getVoices()||[]}catch(e){}}
+if(CAN_SPEAK){loadVoices();try{speechSynthesis.addEventListener('voiceschanged',loadVoices)}catch(e){}}
+function stopSpeak(){if(CAN_SPEAK){try{speechSynthesis.cancel()}catch(e){}}document.querySelectorAll('.listen.on').forEach(b=>b.classList.remove('on'))}
+function speak(text,btn){if(!CAN_SPEAK)return;const was=btn&&btn.classList.contains('on');stopSpeak();if(was)return;
+  let s=text;for(const[re,w]of SAY_WORDS[S.lang])s=s.replace(re,w);s=s.replace(/\s+/g,' ').trim();
+  const u=new SpeechSynthesisUtterance(s);u.lang=S.lang==='es'?'es-MX':'en-US';u.rate=.9;
+  const pref=S.lang==='es'?['es-MX','es-US','es']:['en-US','en'];
+  for(const p of pref){const v=sayVoices.find(v=>v.lang&&v.lang.replace('_','-').startsWith(p));if(v){u.voice=v;break}}
+  if(btn){btn.classList.add('on');u.onend=u.onerror=()=>btn.classList.remove('on')}
+  try{speechSynthesis.speak(u)}catch(e){}}
+if(GR.young){try{document.documentElement.classList.add('young')}catch(e){}}
+
+const ORDER=CATS.flatMap(c=>c.sk);const catOf=id=>CATS.find(c=>c.sk.includes(id));
+
+const U={sub:L('STAAR readiness standards · learn, practice together, then on your own','Estándares de preparación STAAR · aprende, practica con ayuda y luego por tu cuenta'),
+ check:L('Quick check','Diagnóstico rápido'),reset:L('Reset progress','Borrar progreso'),resetSure:L('Tap again to erase','Toca otra vez para borrar'),
+ map:L('Skill map','Mapa de habilidades'),mapNote:GR.mapNote,
+ items:L('items','preguntas'),new:L('Not started','Sin empezar'),working:L('Practicing','Practicando'),gap:L('Gap','Brecha'),ok:L('Looks solid','Se ve bien'),mastered:L('Mastered','Dominado'),
+ nextUp:L('Next up','Siguiente'),submit:L('Check answer','Revisar respuesta'),hint:L('Show hint','Ver pista'),next:L('Next question','Siguiente pregunta'),
+ correct:L('Correct.','¡Correcto!'),wrong:L('Not yet. The answer is','Todavía no. La respuesta es'),steps:L('Worked solution','Solución paso a paso'),
+ streak:L('in a row · 3 = mastered','seguidas · 3 = dominado'),numHelp:GR.numHelp||L('Fractions like 3/4 and decimals like 2.5 work.','Puedes escribir fracciones como 3/4 y decimales como 2.5.'),
+ bad:GR.bad||L('Enter a number, for example 12, 2.5 or 3/4.','Escribe un número, por ejemplo 12, 2.5 o 3/4.'),
+ welT:L('Find the gaps first','Primero encuentra las brechas'),welB:L('The quick check asks one question per readiness standard (13 total) and builds a practice order from the results.','El diagnóstico rápido hace una pregunta por cada estándar de preparación (13 en total) y arma un orden de práctica con los resultados.'),
+ start:L('Start quick check','Empezar diagnóstico'),qOf:(i,n)=>L(`Quick check · ${i} of ${n}`,`Diagnóstico · ${i} de ${n}`),exit:L('Exit','Salir'),
+ sumT:L('Quick check results','Resultados del diagnóstico'),sumB:(ok,n)=>L(`${ok} of ${n} correct. Practice the gaps in this order, starting with the categories that carry the most STAAR questions.`,`${ok} de ${n} correctas. Practica las brechas en este orden, empezando por las categorías con más preguntas de STAAR.`),
+ noGaps:L('No gaps found. Keep practicing each skill until it reaches mastery.','No se encontraron brechas. Sigue practicando cada habilidad hasta dominarla.'),
+ practice:L('Start practicing','Empezar a practicar'),masteredNow:L('Mastered: three correct in a row.','Dominado: tres correctas seguidas.'),goNext:L('Go to next skill','Ir a la siguiente habilidad'),
+ foot:GR.foot};
+if(GR.u)Object.assign(U,GR.u);
+
+Object.assign(U,{learn:L('Learn','Aprende'),guided:L('Guided practice','Práctica guiada'),own:L('On my own','Por mi cuenta'),
+ words:L('Key words','Palabras clave'),watch:L('Watch out','Cuidado'),example:L('Worked example','Ejemplo resuelto'),
+ showStep:L('Show next step','Ver siguiente paso'),answerIs:L('Answer:','Respuesta:'),tryTogether:L('Try one together','Hagamos uno juntos'),another:L('Another example','Otro ejemplo'),
+ stepOf:(i,n)=>L(`Step ${i} of ${n}`,`Paso ${i} de ${n}`),check1:L('Check step','Revisar paso'),stepHint:L('Hint:','Pista:'),
+ shown:L('Here is this step. Read it, then continue.','Aquí está este paso. Léelo y luego continúa.'),cont:L('Continue','Continuar'),
+ solved:L('Solved together!','¡Lo resolvimos juntos!'),solvedB:(n,h)=>L(`${n} steps, ${h} with help.`,`${n} pasos, ${h} con ayuda.`),
+ readyOwn:L('Nice work with no help. You are ready to try one on your own.','Buen trabajo sin ayuda. Ya puedes intentar uno por tu cuenta.'),
+ oneMore:L('Try one more guided problem before working on your own.','Haz otro problema guiado antes de trabajar por tu cuenta.'),
+ anotherG:L('Another guided problem','Otro problema guiado'),goOwn:L('Try one on my own','Intentar uno por mi cuenta'),
+ walk:L('Walk me through a similar one','Guíame con uno parecido'),review:L('Review the lesson','Repasar la lección'),
+ stage:L('How to study each skill: read the lesson, solve one or two together, then practice on your own.','Cómo estudiar cada habilidad: lee la lección, resuelve uno o dos juntos y luego practica por tu cuenta.')});
+
+/* ---------- state ---------- */
+const prog=id=>S.p[id]||(S.p[id]={a:0,c:0,s:0,m:false,chk:null});
+function status(id){const p=S.p[id];if(!p)return'new';if(p.m)return'mastered';if(p.chk===false||(p.a>=3&&p.c/p.a<.6))return'gap';if(p.a>0)return'working';if(p.chk===true)return'ok';return'new'}
+function nextUp(exclude){for(const want of['gap','working','new','ok'])for(const id of ORDER)if(id!==exclude&&status(id)===want)return id;return null}
+let mode={t:'study'};let cur=null;let resetArm=null;
+function setView(view){cur.view=view;cur.err=false;
+  if(view==='learn'){cur.ex=G[cur.id]();cur.exStep=1}
+  else if(view==='guided'){cur.gq=G[cur.id]();cur.gi=0;cur.gt=0;cur.gshow=false;cur.gval='';cur.gpick=null;cur.glog=[]}
+  else{cur.q=G[cur.id]();cur.done=false;cur.pick=null;cur.hint=false;cur.res=null;cur.val='';cur.justMastered=false}}
+function openSkill(id,view){cur={id};if(!view){const st=status(id);view=(st==='new'||st==='gap')?'learn':'practice'}setView(view)}
+
+/* ---------- render ---------- */
+const $=s=>document.querySelector(s);
+function renderChrome(){document.documentElement.lang=S.lang;$('#home-txt').textContent=S.lang==='es'?'Todos los grados':'All grades';$('#ttl-lv').textContent=S.lang==='es'?TTL_ES:TTL_EN;$('#sub').textContent=tx(U.sub);
+  $('#lang-en').setAttribute('aria-pressed',S.lang==='en');$('#lang-es').setAttribute('aria-pressed',S.lang==='es');
+  $('#btn-check').textContent=tx(U.check);$('#btn-reset').textContent=tx(resetArm?U.resetSure:U.reset);$('#btn-reset').classList.toggle('warn',!!resetArm);
+  $('#foot').textContent=tx(U.foot)}
+function renderMap(){const nu=nextUp();let h=`<h2>${tx(U.map)}</h2><p class="note">${tx(U.mapNote)}</p>`;
+  for(const c of CATS){h+=`<div class="cat"><div class="cat-h"><span>${tx(c.n)}</span>${c.items?`<b>${c.items} ${tx(U.items)}</b>`:''}</div>`;
+    for(const id of c.sk){const st=status(id),p=S.p[id],on=cur&&cur.id===id&&mode.t==='study';
+      h+=`<button class="sk" data-skill="${id}" aria-current="${on}"><span class="code">${id}</span><span class="nm">${tx(NAMES[id])}${id===nu&&!on?`<span class="nx">${tx(U.nextUp)}</span>`:''}</span><span class="pill st-${st}" title="${p&&p.a?p.c+'/'+p.a:''}">${tx(U[st])}</span></button>`}
+    h+='</div>'}
+  $('#map').innerHTML=h}
+const lineHTML=s=>s&&s.m?`<span class="m">${esc(tx(s.m))}</span>`:esc(tx(s));
+function stepsHTML(st,n){return`<ol class="steps">${st.slice(0,n??st.length).map(s=>`<li${s&&s.m?' class="m"':''}>${lineHTML(s)}</li>`).join('')}</ol>`}
+function probHTML(q){return`<p class="qtext">${sayBtn(sayQ(q))}${esc(tx(q.text))}</p>`+(q.disp?`<div class="vis">${q.disp()}</div>`:'')}
+function choicesHTML(list,attr,sel,done,ans,mono){return`<div class="choices">${list.map((ch,i)=>{let cl='choice'+(mono?'':' txt');
+  if(done){if(i===ans)cl+=' right';else if(i===sel)cl+=' wrongpick'}else if(i===sel)cl+=' sel';
+  return`<button class="${cl}" ${attr}="${i}" ${done?'disabled':''}>${esc(tx(ch))}</button>`}).join('')}</div>`}
+function tabsHTML(){return`<nav class="tabs" aria-label="stages">${[['learn',U.learn],['guided',U.guided],['practice',U.own]].map(([v,l],i)=>`<button data-view="${v}" aria-current="${cur.view===v}"><span class="tn">${i+1}</span>${tx(l)}</button>`).join('')}</nav>`}
+
+function learnHTML(){const les=LES[cur.id],q=cur.ex,n=q.steps.length,all=cur.exStep>=n;
+  let h=`<div class="lesson"><div class="idea">${les.idea.map(x=>x.m?`<div class="formula">${esc(tx(x.m))}</div>`:`<p>${sayBtn(tx(x))}${esc(tx(x))}</p>`).join('')}</div>
+    <div class="side"><div class="words"><h4>${tx(U.words)}</h4><dl>${les.vocab.map(([e,s])=>`<div><dt>${esc(S.lang==='en'?e:s)}</dt><dd>${esc(S.lang==='en'?s:e)}</dd></div>`).join('')}</dl></div>
+    <div class="watch"><h4>${tx(U.watch)}</h4><p>${esc(tx(les.watch))}</p></div></div></div>`;
+  h+=`<div class="example"><h3>${tx(U.example)}</h3>${probHTML(q)}${stepsHTML(q.steps,cur.exStep)}`;
+  if(all)h+=`<p class="exans"><b>${tx(U.answerIs)}</b> <span class="m">${esc(q.type==='mc'?tx(q.choices[q.ans]):tx(q.ansText))}</span></p>`;
+  h+=`<div class="actions">${all?`<button class="btn primary" data-act="to-guided">${tx(U.tryTogether)} →</button><button class="btn" data-act="new-example">${tx(U.another)}</button>`:`<button class="btn primary" data-act="ex-step">${tx(U.showStep)}</button>`}</div></div>`;
+  return h}
+
+function guidedHTML(){const q=cur.gq,g=q.g,n=g.length;let h=probHTML(q)+`<ol class="gsteps">`;
+  for(let i=0;i<n&&i<=cur.gi;i++){const s=g[i];
+    if(i<cur.gi){const lg=cur.glog[i];h+=`<li class="gs done"><span class="gn ${lg?'help':'ok'}">${lg?'•':'✓'}</span><div><p>${esc(tx(s.p))}</p><p class="ga m">${esc(tx(s.at))}</p></div></li>`}
+    else{h+=`<li class="gs now"><span class="gn">${i+1}</span><div class="gbody"><p class="eyebrow">${tx(U.stepOf(i+1,n))}</p><p class="gp">${sayBtn(sayQ({text:s.p,type:s.type,choices:s.choices}))}${esc(tx(s.p))}</p>`;
+      if(s.type==='mc')h+=choicesHTML(s.choices,'data-gchoice',cur.gpick,cur.gshow,s.ans,s.mono);
+      else h+=`<div class="answer"><input id="gans" inputmode="decimal" autocomplete="off" aria-label="answer" ${cur.gshow?'disabled':''} value="${esc(cur.gshow?tx(s.at):cur.gval||'')}"></div>`;
+      if(cur.err)h+=`<div class="hintbox">${tx(U.bad)}</div>`;
+      if(cur.gt>0&&!cur.gshow)h+=`<div class="hintbox"><b>${tx(U.stepHint)}</b> ${esc(tx(s.h))}</div>`;
+      if(cur.gshow)h+=`<div class="hintbox"><b>${tx(U.answerIs)}</b> <span class="m">${esc(tx(s.at))}</span>. ${tx(U.shown)}</div>`;
+      h+=`<div class="actions">${cur.gshow?`<button class="btn primary" data-act="g-cont">${tx(U.cont)}</button>`:`<button class="btn primary" data-act="g-check" ${s.type==='mc'&&cur.gpick==null?'disabled':''}>${tx(U.check1)}</button>`}</div></div></li>`}}
+  h+='</ol>';
+  if(cur.gi>=n){const helped=cur.glog.filter(Boolean).length;h+=`<div class="fb ok" aria-live="polite"><strong>${tx(U.solved)}</strong><div>${tx(U.solvedB(n,helped))} ${tx(helped===0?U.readyOwn:U.oneMore)}</div></div>
+    <div class="actions">${helped===0?`<button class="btn primary" data-act="to-own">${tx(U.goOwn)} →</button><button class="btn" data-act="to-guided">${tx(U.anotherG)}</button>`:`<button class="btn primary" data-act="to-guided">${tx(U.anotherG)}</button><button class="btn" data-act="to-own">${tx(U.goOwn)}</button>`}</div>`}
+  return h}
+
+function practiceHTML(){const q=cur.q;let h=probHTML(q);
+  if(q.type==='mc')h+=choicesHTML(q.choices,'data-choice',cur.pick,cur.done,q.ans,q.mono);
+  else h+=`<div class="answer"><input id="ans" inputmode="decimal" autocomplete="off" aria-label="answer" ${cur.done?'disabled':''} value="${esc(cur.val||'')}"></div><p class="help">${tx(U.numHelp)}</p>`;
+  if(cur.err)h+=`<div class="hintbox">${tx(U.bad)}</div>`;
+  if(cur.hint&&!cur.done)h+=`<div class="hintbox">${esc(tx(q.hint))}</div>`;
+  if(cur.done){const ok=cur.res;h+=`<div class="fb ${ok?'ok':'no'}" aria-live="polite"><strong>${ok?tx(U.correct):tx(U.wrong)+' '}${ok?'':`<span class="ansv">${esc(tx(q.ansText))}</span>`}</strong>`;
+    if(cur.justMastered)h+=`<div>${tx(U.masteredNow)}</div>`;
+    h+=ok?`<details><summary>${tx(U.steps)}</summary>${stepsHTML(q.steps)}</details>`:`<div><b>${tx(U.steps)}</b>${stepsHTML(q.steps)}</div>`;h+='</div>'}
+  h+=`<div class="actions">`;
+  if(!cur.done){h+=`<button class="btn primary" data-act="submit" ${q.type==='mc'&&cur.pick==null?'disabled':''}>${tx(U.submit)}</button>`;if(mode.t==='study'&&!cur.hint)h+=`<button class="btn" data-act="hint">${tx(U.hint)}</button>`}
+  else{h+=`<button class="btn primary" data-act="next">${tx(U.next)}</button>`;
+    if(mode.t==='study'&&!cur.res)h+=`<button class="btn" data-act="to-guided">${tx(U.walk)}</button><button class="btn ghost" data-act="to-learn">${tx(U.review)}</button>`;
+    if(mode.t==='study'&&cur.justMastered&&nextUp(cur.id))h+=`<button class="btn" data-act="go-next">${tx(U.goNext)} · ${tx(NAMES[nextUp(cur.id)])}</button>`}
+  return h+'</div>'}
+
+function renderMain(){const m=$('#main');let h='';
+  if(mode.t==='summary'){const res=mode.results;const n=Object.keys(res).length,ok=Object.values(res).filter(Boolean).length;const gaps=ORDER.filter(id=>res[id]===false);
+    h=`<section class="sum"><h3>${tx(U.sumT)}</h3><p>${tx(U.sumB(ok,n))}</p>`+(gaps.length?`<ol class="gaplist">${gaps.map(id=>`<li><span class="code">${id}</span><span>${tx(NAMES[id])}</span>${catOf(id).items?`<span class="w">${catOf(id).items} ${tx(U.items)}</span>`:''}</li>`).join('')}</ol>`:`<p>${tx(U.noGaps)}</p>`)+
+      `<p class="help">${tx(U.stage)}</p><div class="actions"><button class="btn primary" data-act="practice-first">${tx(U.practice)}</button></div></section>`;m.innerHTML=h;return}
+  const anyWork=Object.values(S.p).some(p=>p.a>0||p.chk!==null);
+  if(mode.t==='study'&&!anyWork)h+=`<div class="banner"><div><h3>${tx(U.welT)}</h3><p>${tx(U.welB)}</p></div><button class="btn primary" data-act="start-check">${tx(U.start)}</button></div>`;
+  const p=prog(cur.id),c=catOf(cur.id);
+  const top=mode.t==='check'?`<span class="eyebrow">${tx(U.qOf(mode.i+1,mode.queue.length))}</span><button class="btn ghost" data-act="exit-check">${tx(U.exit)}</button>`
+    :`<div class="ttl"><span class="eyebrow"><span class="code">${cur.id}</span>${tx(c.n)}</span><h2>${tx(NAMES[cur.id])}</h2></div>`+(cur.view==='practice'?`<span class="pips" aria-label="${Math.min(p.s,3)} ${tx(U.streak)}">${[0,1,2].map(i=>`<span class="pip ${i<Math.min(p.s,3)?'on':''}"></span>`).join('')} ${tx(U.streak)}</span>`:'');
+  h+=`<section class="card"><div class="card-top">${top}</div>${mode.t==='study'?tabsHTML():''}<div class="paper">${cur.view==='learn'?learnHTML():cur.view==='guided'?guidedHTML():practiceHTML()}</div></section>`;
+  m.innerHTML=h;
+  const inp=$('#ans');if(inp&&!cur.done){inp.addEventListener('input',e=>{cur.val=e.target.value});inp.addEventListener('keydown',e=>{if(e.key==='Enter')submit()})}
+  const gin=$('#gans');if(gin&&!cur.gshow){gin.addEventListener('input',e=>{cur.gval=e.target.value});gin.addEventListener('keydown',e=>{if(e.key==='Enter')gCheck()})}}
+function render(){stopSpeak();renderChrome();renderMap();renderMain()}
+const focusSoon=sel=>{const el=document.querySelector(sel);if(el)el.focus({preventScroll:true})};
+
+/* ---------- actions ---------- */
+function submit(){const q=cur.q;let ok;
+  if(q.type==='mc'){if(cur.pick==null)return;ok=cur.pick===q.ans}
+  else{const v=parseNum(cur.val||'');if(isNaN(v)){cur.err=true;renderMain();return}ok=Math.abs(v-q.ans)<=(q.tol??.001)}
+  cur.err=false;cur.done=true;cur.res=ok;const p=prog(cur.id);
+  if(mode.t==='check'){p.chk=ok;mode.results[cur.id]=ok}
+  else{p.a++;if(ok){p.c++;p.s++;if(p.s>=3&&!p.m){p.m=true;cur.justMastered=true}}else p.s=0}
+  save();render();focusSoon('[data-act="next"]')}
+function gCheck(){const s=cur.gq.g[cur.gi];let ok;
+  if(s.type==='mc'){if(cur.gpick==null)return;ok=cur.gpick===s.ans}
+  else{const v=parseNum(cur.gval||'');if(isNaN(v)){cur.err=true;renderMain();return}ok=Math.abs(v-s.ans)<=s.tol}
+  cur.err=false;
+  if(ok){cur.glog.push(cur.gt>0);gAdvance()}
+  else{cur.gt++;cur.gpick=null;if(cur.gt>=2)cur.gshow=true;renderMain();focusSoon(cur.gshow?'[data-act="g-cont"]':'#gans')}}
+function gAdvance(){cur.gi++;cur.gt=0;cur.gshow=false;cur.gval='';cur.gpick=null;renderMain();focusSoon('#gans')}
+function goStudy(id,view){mode={t:'study'};openSkill(id,view);render();window.scrollTo({top:0,behavior:'smooth'})}
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.say!=null){speak(t.dataset.say,t);return}
+  if(t.dataset.lang){S.lang=t.dataset.lang;save();try{localStorage.setItem('catchup.lang',S.lang)}catch(e){}render();return}
+  if(t.id==='btn-reset'){if(resetArm){clearTimeout(resetArm);resetArm=null;S.p={};save();goStudy(nextUp())}else{resetArm=setTimeout(()=>{resetArm=null;renderChrome()},4000);renderChrome()}return}
+  if(t.id==='btn-check'||t.dataset.act==='start-check'){mode={t:'check',queue:ORDER.slice(),i:0,results:{}};cur={id:ORDER[0]};setView('practice');render();return}
+  if(t.dataset.skill){goStudy(t.dataset.skill);return}
+  if(t.dataset.view){setView(t.dataset.view);render();return}
+  if(t.dataset.choice!=null){cur.pick=+t.dataset.choice;renderMain();return}
+  if(t.dataset.gchoice!=null){cur.gpick=+t.dataset.gchoice;renderMain();return}
+  const a=t.dataset.act;
+  if(a==='submit')submit();
+  else if(a==='hint'){cur.hint=true;renderMain()}
+  else if(a==='ex-step'){cur.exStep++;renderMain()}
+  else if(a==='new-example'){setView('learn');renderMain()}
+  else if(a==='to-guided'){setView('guided');render();focusSoon('#gans')}
+  else if(a==='to-own'){setView('practice');render();focusSoon('#ans')}
+  else if(a==='to-learn'){setView('learn');render()}
+  else if(a==='g-check')gCheck();
+  else if(a==='g-cont'){cur.glog.push(true);gAdvance()}
+  else if(a==='next'){if(mode.t==='check'){mode.i++;if(mode.i>=mode.queue.length){mode={t:'summary',results:mode.results};renderMain();renderMap()}else{cur={id:mode.queue[mode.i]};setView('practice');render()}}else{setView('practice');render();focusSoon('#ans')}}
+  else if(a==='go-next')goStudy(nextUp(cur.id));
+  else if(a==='exit-check'||a==='practice-first')goStudy(nextUp()||ORDER[0]);
+});
+goStudy(nextUp()||ORDER[0]);
+</script>
+</body>
+</html>
