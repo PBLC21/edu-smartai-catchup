@@ -1,0 +1,959 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Grade 5 Math Catch-Up</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=JetBrains+Mono:wght@500&display=swap">
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<style>
+/* Layout: a working notebook — skill map in the margin, one problem on graph paper in the main column */
+:root{
+  --bg:#eef3f4; --surface:#ffffff; --ink:#132228; --muted:#566870; --line:#d3dee1; --grid:#e4ecee;
+  --accent:#0a6a70; --accent-soft:#dcefef; --on-accent:#ffffff;
+  --marker:#f0b429; --marker-soft:#fdf1cf;
+  --good:#2b7d47; --good-soft:#dff0e4; --bad:#b63c28; --bad-soft:#f8e1dc;
+  --display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body:"Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --mono:"JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0e171a; --surface:#152227; --ink:#e3ecee; --muted:#93a6ad; --line:#26383e; --grid:#1d2d32;
+  --accent:#4cc3c4; --accent-soft:#163a3d; --on-accent:#08201f;
+  --marker:#f3c14f; --marker-soft:#3a3018;
+  --good:#6fcf8f; --good-soft:#173a25; --bad:#ff8f7a; --bad-soft:#40211b; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e171a; --surface:#152227; --ink:#e3ecee; --muted:#93a6ad; --line:#26383e; --grid:#1d2d32;
+  --accent:#4cc3c4; --accent-soft:#163a3d; --on-accent:#08201f;
+  --marker:#f3c14f; --marker-soft:#3a3018;
+  --good:#6fcf8f; --good-soft:#173a25; --bad:#ff8f7a; --bad-soft:#40211b; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
+.wrap{max-width:1140px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--marker);outline-offset:2px}
+
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 20px}
+.brand h1{font-family:var(--display);font-weight:800;font-size:clamp(28px,4.4vw,40px);line-height:1;margin:0;letter-spacing:-.02em;text-wrap:balance}
+.brand h1 span{background:linear-gradient(transparent 58%,var(--marker) 58%, var(--marker) 90%,transparent 90%);padding:0 2px}
+.brand p{margin:6px 0 0;color:var(--muted);font-size:14px}
+.home{display:inline-flex;align-items:center;gap:8px;min-height:40px;margin-bottom:12px;padding:6px 14px 6px 8px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font-weight:700;font-size:14px;text-decoration:none}
+.home .ic{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--on-accent)}
+.home:hover{border-color:var(--accent);background:var(--accent-soft)}
+.home:focus-visible{outline:3px solid var(--marker);outline-offset:2px}
+.brand h1 #ttl-lv{background:none;padding:0}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--surface)}
+.seg button{border:0;background:none;padding:6px 12px;font-size:13px;font-weight:700;letter-spacing:.04em}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 14px;font-weight:700;font-size:14px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn.ghost{background:none}
+.btn.warn{border-color:var(--bad);color:var(--bad)}
+.btn:disabled{opacity:.45;cursor:default}
+
+.layout{display:grid;grid-template-columns:330px minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:880px){.layout{grid-template-columns:minmax(0,1fr)} .map{order:2}}
+
+/* Skill map */
+.map{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:14px}
+.map h2{font-family:var(--display);font-size:18px;margin:0}
+.map .note{margin:-8px 0 0;font-size:13px;color:var(--muted)}
+.cat{display:flex;flex-direction:column;gap:4px}
+.cat-h{display:flex;justify-content:space-between;gap:8px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700;padding-bottom:2px;border-bottom:1px solid var(--line)}
+.cat-h b{color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.sk{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:8px;align-items:center;text-align:left;border:0;background:none;padding:7px 6px;border-radius:8px;width:100%}
+.sk:hover{background:var(--grid)}
+.sk[aria-current="true"]{background:var(--accent-soft)}
+.code{font-family:var(--mono);font-size:12px;color:var(--accent)}
+.sk .nm{font-size:14px;line-height:1.25}
+.sk .nx{display:inline-block;margin-left:6px;font-size:11px;font-weight:700;background:var(--marker);color:#2a2005;border-radius:4px;padding:0 5px;vertical-align:1px}
+.pill{font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;white-space:nowrap}
+.st-new{color:var(--muted);border:1px solid var(--line)}
+.st-working{background:var(--accent-soft);color:var(--accent)}
+.st-gap{background:var(--bad-soft);color:var(--bad)}
+.st-ok{background:var(--marker-soft);color:var(--ink)}
+.st-mastered{background:var(--good-soft);color:var(--good)}
+
+/* Main */
+.main{display:flex;flex-direction:column;gap:16px;min-width:0}
+.banner{background:var(--marker-soft);border:1px solid var(--marker);border-radius:14px;padding:16px 18px;display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;justify-content:space-between}
+.banner h3{margin:0;font-family:var(--display);font-size:18px}
+.banner p{margin:2px 0 0;font-size:14px;max-width:56ch}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.card-top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 16px;padding:14px 20px;border-bottom:1px solid var(--line);align-items:center}
+.eyebrow{font-size:12px;letter-spacing:.07em;text-transform:uppercase;font-weight:700;color:var(--muted)}
+.eyebrow .code{font-size:13px;margin-right:6px}
+.pips{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+.pip{width:12px;height:12px;border-radius:50%;border:2px solid var(--accent)}
+.pip.on{background:var(--accent)}
+.paper{padding:22px 20px 24px;display:flex;flex-direction:column;gap:18px;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;background-position:-1px -1px}
+.qtext{font-size:clamp(17px,2.2vw,20px);line-height:1.5;max-width:62ch;margin:0;background:var(--surface);box-shadow:0 0 0 6px var(--surface)}
+.expr{font-family:var(--mono);font-size:clamp(18px,2.6vw,24px);background:var(--surface);display:inline-block;padding:8px 14px;border:1px solid var(--line);border-radius:8px;overflow-x:auto;max-width:100%}
+.vis{overflow-x:auto;max-width:100%}
+.fig{max-width:100%;height:auto;background:var(--surface);border:1px solid var(--line);border-radius:8px;display:block}
+.fig .on{fill:var(--marker);stroke:var(--ink);stroke-width:1.5}
+.fig .off{fill:var(--surface);stroke:var(--ink);stroke-width:1.5}
+.fig .cell{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1}
+.fig .ink{stroke:var(--ink);stroke-width:2}
+.fig .gl{stroke:var(--grid);stroke-width:1}
+.fig .bar{fill:var(--accent)}
+.fig .dotf{fill:var(--accent)}
+.fig .dotm{fill:var(--marker);stroke:var(--ink);stroke-width:1.5}
+.fig .poly{fill:var(--accent-soft);stroke:var(--ink);stroke-width:2}
+.fig .solid{fill:var(--accent-soft);stroke:var(--ink);stroke-width:2;stroke-linejoin:round}
+.fig .hid{fill:none;stroke:var(--muted);stroke-width:1.5;stroke-dasharray:5 4}
+.fig .t{fill:var(--ink);font:14px var(--body)}
+.fig .tb{fill:var(--ink);font:700 14px var(--mono)}
+.fig .tm{fill:var(--muted);font:12px var(--body)}
+.vis .expr{margin-bottom:10px}
+.vis{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+table.tb.picto td{text-align:left;letter-spacing:4px;font-family:var(--body)}
+table.tb.picto caption{font-weight:700;padding-bottom:6px;text-align:left}
+.ico{color:var(--marker);-webkit-text-stroke:1px var(--ink);font-size:20px}
+.keyline{margin:0;font-size:15px}
+.plot{width:300px;max-width:100%;height:auto;background:var(--surface);border:1px solid var(--line);border-radius:8px;display:block}
+.plot .gl{stroke:var(--grid);stroke-width:1}
+.plot .ax{stroke:var(--muted);stroke-width:1.5}
+.plot .lab{fill:var(--muted);font:11px var(--body)}
+.plot .tl{fill:var(--muted);font:700 11px var(--body)}
+.plot .ln{stroke:var(--accent);stroke-width:2.5;fill:none}
+.plot .pt{fill:var(--marker);stroke:var(--ink);stroke-width:1.5}
+.plot .dot{fill:var(--accent);opacity:.75}
+.plot .pl{fill:var(--ink);font:700 12px var(--mono)}
+table.tb{border-collapse:collapse;background:var(--surface);font-family:var(--mono);font-variant-numeric:tabular-nums}
+table.tb th,table.tb td{border:1px solid var(--line);padding:6px 14px;text-align:center}
+table.tb th{background:var(--accent-soft);color:var(--accent)}
+.answer{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.answer input{font:500 20px var(--mono);width:min(220px,100%);padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}
+.answer input:focus{border-color:var(--accent);outline:none}
+.help{font-size:13px;color:var(--muted);margin:-8px 0 0}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.choice{text-align:left;padding:12px 14px;border:2px solid var(--line);background:var(--surface);border-radius:10px;font-family:var(--mono);font-size:16px;min-width:0;overflow-wrap:anywhere}
+.choice.txt{font-family:var(--body)}
+.choice:hover:not(:disabled){border-color:var(--accent)}
+.choice.sel{border-color:var(--accent);background:var(--accent-soft)}
+.choice.right{border-color:var(--good);background:var(--good-soft)}
+.choice.wrongpick{border-color:var(--bad);background:var(--bad-soft)}
+.choice:disabled{cursor:default}
+.actions{display:flex;flex-wrap:wrap;gap:10px}
+.hintbox{background:var(--marker-soft);border-left:4px solid var(--marker);padding:10px 14px;border-radius:0 8px 8px 0;font-size:15px;max-width:62ch}
+.fb{border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.fb.ok{background:var(--good-soft)} .fb.no{background:var(--bad-soft)}
+.fb strong{font-family:var(--display);font-size:18px}
+.fb.ok strong{color:var(--good)} .fb.no strong{color:var(--bad)}
+.fb .ansv{font-family:var(--mono)}
+.steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px;font-size:15px}
+.steps li{padding-left:2px}
+.steps .m{font-family:var(--mono)}
+details summary{cursor:pointer;font-weight:700;font-size:14px}
+.sum{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:14px}
+.sum h3{margin:0;font-family:var(--display);font-size:22px}
+.sum p{margin:0;max-width:60ch}
+.gaplist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.gaplist li{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:8px}
+.gaplist .w{font-size:12px;color:var(--muted);white-space:nowrap}
+
+.ttl h2{font-family:var(--display);font-size:clamp(20px,2.6vw,26px);margin:2px 0 0;line-height:1.15}
+.tabs{display:flex;gap:4px;padding:8px 12px 0;border-bottom:1px solid var(--line);overflow-x:auto}
+.tabs button{border:0;background:none;padding:10px 12px;font-weight:700;font-size:14px;color:var(--muted);border-bottom:3px solid transparent;white-space:nowrap;display:flex;gap:8px;align-items:center}
+.tabs button[aria-current="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+.tabs .tn{width:22px;height:22px;border-radius:50%;display:inline-grid;place-items:center;font-size:12px;border:2px solid currentColor}
+.tabs button[aria-current="true"] .tn{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.lesson{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:16px;align-items:start}
+@media (max-width:760px){.lesson{grid-template-columns:minmax(0,1fr)}}
+.idea{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.idea p{margin:0;font-size:17px;max-width:62ch}
+.formula{font-family:var(--mono);font-size:16px;background:var(--accent-soft);color:var(--ink);border-radius:8px;padding:8px 12px;overflow-x:auto;white-space:pre}
+.side{display:flex;flex-direction:column;gap:12px;min-width:0}
+.side h4{margin:0 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.words,.watch{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.watch{border-color:var(--marker);background:var(--marker-soft)}
+.watch p{margin:0;font-size:15px}
+.words dl{margin:0;display:flex;flex-direction:column;gap:6px}
+.words dt{font-weight:700;font-size:15px}
+.words dd{margin:0;font-size:13px;color:var(--muted);font-style:italic}
+.example{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.example h3{margin:0;font-family:var(--display);font-size:18px}
+.example .qtext{box-shadow:none}
+.exans{margin:0;font-size:16px}
+.m{font-family:var(--mono)}
+.gsteps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.gs{display:grid;grid-template-columns:30px minmax(0,1fr);gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.gs p{margin:0}
+.gs.now{border:2px solid var(--accent)}
+.gs .gbody{display:flex;flex-direction:column;gap:10px;min-width:0}
+.gp{font-size:17px;max-width:62ch}
+.gn{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;background:var(--accent);color:var(--on-accent)}
+.gn.ok{background:var(--good);color:var(--surface)}
+.gn.help{background:var(--marker);color:#2a2005}
+.gs.done p{color:var(--muted);font-size:14px}
+.gs.done .ga{color:var(--ink);font-size:16px;font-weight:500}
+.foot{font-size:12px;color:var(--muted)}
+@media (prefers-reduced-motion:no-preference){.fb,.hintbox{animation:rise .18s ease-out}@keyframes rise{from{transform:translateY(4px);opacity:.6}to{transform:none;opacity:1}}}
+/* Listen button (K–2) */
+.listen{display:inline-flex;align-items:center;gap:6px;vertical-align:middle;margin:0 10px 4px 0;padding:4px 12px 4px 10px;border:1px solid var(--accent);border-radius:999px;background:var(--accent-soft);color:var(--accent);font:700 13px var(--body);line-height:1.4}
+.listen:hover{background:var(--accent);color:var(--on-accent)}
+.listen.on{background:var(--marker);border-color:var(--ink);color:var(--ink)}
+.young .qtext{font-size:clamp(19px,2.6vw,24px)}
+.young .gp,.young .idea p{font-size:19px}
+.young .choice{font-size:19px;padding:14px 16px}
+/* extra figure parts used by grades 5+ */
+.fig .acc{stroke:var(--accent);stroke-width:2.5;fill:none}
+.fig .accf{fill:var(--accent);opacity:.85}
+.fig .soft{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5}
+.fig .mk{fill:var(--marker-soft);stroke:var(--ink);stroke-width:1.5}
+.fig .thin{stroke:var(--ink);stroke-width:1}
+.fig .dash{stroke:var(--ink);stroke-width:1.5;stroke-dasharray:5 4;fill:none}
+.fig .big{fill:var(--ink);font:700 22px var(--body)}
+.fig .emo{font:26px var(--body)}
+.plot .ln2{stroke:var(--marker);stroke-width:2.5;fill:none}
+.plot .reg{fill:var(--accent);opacity:.16}
+.plot .crv{stroke:var(--accent);stroke-width:2.5;fill:none}
+.plot .poly2{fill:var(--accent-soft);stroke:var(--accent);stroke-width:2;opacity:.9}
+.plot .poly3{fill:var(--marker-soft);stroke:var(--ink);stroke-width:2;stroke-dasharray:5 3;opacity:.9}
+.plot .open{fill:var(--surface);stroke:var(--ink);stroke-width:1.5}
+.fig text.tb,.fig text.t{paint-order:stroke fill;stroke:var(--surface);stroke-width:4px;stroke-linejoin:round}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <a class="home" href="../../" id="home-link"><span class="ic" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M8.5 2.5 4 7l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span id="home-txt">All grades</span></a>
+      <h1><span id="ttl-lv">Grade 5 Math</span> <span>Catch-Up</span></h1>
+      <p id="sub"></p>
+    </div>
+    <div class="tools">
+      <div class="seg" role="group" aria-label="Language">
+        <button id="lang-en" data-lang="en">EN</button>
+        <button id="lang-es" data-lang="es">ES</button>
+      </div>
+      <button class="btn" id="btn-check"></button>
+      <button class="btn ghost" id="btn-reset"></button>
+    </div>
+  </header>
+  <div class="layout">
+    <aside class="map" id="map"></aside>
+    <main class="main" id="main"></main>
+  </div>
+  <p class="foot" id="foot"></p>
+</div>
+
+<script>
+const L=(en,es)=>({en,es});
+const GR={ls:'catchup.math.grade-5.v1',ttlEn:'Grade 5 Math',ttlEs:'Matemáticas · Grado 5',
+ mapNote:L('Ordered by how many of the 34 STAAR questions each category usually gets. 5.3I is a supporting standard added to make 13 skills.','Ordenado según cuántas de las 34 preguntas de STAAR suele tener cada categoría. 5.3I es un estándar de apoyo que se agregó para tener 13 habilidades.'),
+ numHelp:L('Decimals like 4.25, fractions like 3/4 and mixed numbers like 2 1/2 work.','Puedes escribir decimales como 4.25, fracciones como 3/4 y números mixtos como 2 1/2.'),
+ bad:L('Enter a number, for example 36, 4.25, 3/4 or 2 1/2.','Escribe un número, por ejemplo 36, 4.25, 3/4 o 2 1/2.'),
+ foot:L('Standards and STAAR item ranges from the lead4ward Grade 5 Math Snapshot (TEA source). Progress is saved in this browser only.','Estándares y rangos de preguntas STAAR tomados del Snapshot de Matemáticas de 5.º grado de lead4ward (fuente: TEA). El progreso se guarda solo en este navegador.')};
+const LS=GR.ls;
+const TTL_EN=GR.ttlEn,TTL_ES=GR.ttlEs;
+let S=null; try{S=JSON.parse(localStorage.getItem(LS))}catch(e){}
+if(!S||typeof S!=='object'||!S.p)S={lang:'en',p:{}};
+try{const gl=localStorage.getItem('catchup.lang');if(gl==='en'||gl==='es')S.lang=gl}catch(e){}
+function save(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
+
+const tx=v=>v==null?'':(typeof v==='object'?v[S.lang]:String(v));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- helpers ---------- */
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const nz=(a,b)=>{let v;do v=ri(a,b);while(v===0);return v};
+const r2=n=>Math.round(n*100)/100;
+const fm=n=>String(r2(n)).replace('-','−');
+const f2=n=>n.toFixed(2).replace('-','−');
+const money=n=>'$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const pt=(x,y)=>`(${fm(x)}, ${fm(y)})`;
+function lin(m,b){let s=m===0?'':m===1?'x':m===-1?'−x':fm(m)+'x';
+  if(b!==0){s=s?s+(b<0?' − ':' + ')+fm(Math.abs(b)):fm(b)}else if(!s)s='0';return s}
+function mc(correct,others,n=4){const key=v=>JSON.stringify(v);const seen=new Set([key(correct)]);const list=[correct];
+  for(const o of others){if(list.length>=n)break;const k=key(o);if(!seen.has(k)){seen.add(k);list.push(o)}}
+  const sh=shuf(list);return{choices:sh,ans:sh.indexOf(correct)}}
+function parseNum(s){s=String(s).trim();{const mm=s.replace(/[−–]/g,'-').match(/^(-?)(\d+)\s+(\d+)\/(\d+)$/);if(mm)return(mm[1]?-1:1)*(+mm[2]+(+mm[3])/(+mm[4]))}s=s.replace(/[−–]/g,'-').replace(/[$,\s]/g,'').replace(/^[a-z]=/i,'');
+  let m=s.match(/^(-?\d*\.?\d+)\/(-?\d*\.?\d+)$/);if(m)return +m[1]/+m[2];
+  return /^-?\d*\.?\d+$/.test(s)?parseFloat(s):NaN}
+/* one guided step: numeric answer, or multiple choice when o.choices is given (ans = index) */
+const S1=(p,ans,h,o={})=>({p,ans,h,type:o.choices?'mc':'num',choices:o.choices,tol:o.tol??.001,at:o.at??(o.choices?o.choices[ans]:fm(ans)),mono:o.mono});
+const AND=(a,b)=>L(`${a} and ${b}`,`${a} y ${b}`);
+function nice(r){const p=Math.pow(10,Math.floor(Math.log10(r)));const f=r/p;return(f<=1?1:f<=2?2:f<=5?5:10)*p}
+
+const fmtN=n=>r2(n).toLocaleString('en-US',{maximumFractionDigits:2});
+const N1=(p,ans,h,o={})=>S1(p,ans,h,Object.assign({at:fmtN(ans)},o));
+const J=(...p)=>L(p.map(x=>typeof x==='object'?x.en:x).join(''),p.map(x=>typeof x==='object'?x.es:x).join(''));
+const svgW=(w,h,body,aria)=>`<svg class="fig" viewBox="0 0 ${w} ${h}" width="${w}" role="img" aria-label="${esc(aria||'figure')}">${body}</svg>`;
+const tN=n=>n.toLocaleString('en-US');
+function fracBar(n,d,label,w=300){const bw=w-70,h=36,x0=60;let s='';for(let i=0;i<d;i++)s+=`<rect class="${i<n?'on':'off'}" x="${x0+i*bw/d}" y="6" width="${bw/d}" height="${h}"/>`;
+  return `<g>${s}<text class="t" x="8" y="${6+h/2+5}">${esc(label||'')}</text></g>`}
+function fracBars(rows,aria){const H=rows.length*48+6;return svgW(300,H,rows.map((r,i)=>`<g transform="translate(0,${i*48})">${fracBar(r[0],r[1],r[2])}</g>`).join(''),aria)}
+function numLine(d,pt,aria){const W=320,x0=24,x1=W-24,y=40;let s=`<line class="ink" x1="${x0}" y1="${y}" x2="${x1}" y2="${y}"/>`;
+  for(let i=0;i<=d;i++){const x=x0+(x1-x0)*i/d;s+=`<line class="ink" x1="${x}" y1="${y-8}" x2="${x}" y2="${y+8}"/>`}
+  s+=`<text class="t" x="${x0}" y="${y+28}" text-anchor="middle">0</text><text class="t" x="${x1}" y="${y+28}" text-anchor="middle">1</text>`;
+  if(pt!=null)s+=`<circle class="dotm" cx="${x0+(x1-x0)*pt/d}" cy="${y}" r="7"/><text class="tb" x="${x0+(x1-x0)*pt/d}" y="${y-16}" text-anchor="middle">P</text>`;
+  return svgW(W,80,s,aria)}
+function arrayFig(r,c){const g=26,W=c*g+20,H=r*g+20;let s='';for(let i=0;i<r;i++)for(let j=0;j<c;j++)s+=`<circle class="dotf" cx="${10+g/2+j*g}" cy="${10+g/2+i*g}" r="8"/>`;return svgW(W,H,s,`array of ${r} rows and ${c} columns`)}
+function strip(n,total,partLabel){const W=320,bw=(W-20)/n;let s='';for(let i=0;i<n;i++)s+=`<rect class="off" x="${10+i*bw}" y="34" width="${bw}" height="34"/><text class="tb" x="${10+i*bw+bw/2}" y="56" text-anchor="middle">${esc(partLabel)}</text>`;
+  s+=`<path class="ink" fill="none" d="M10 26 V18 H${W-10} V26"/><text class="tb" x="${W/2}" y="13" text-anchor="middle">${esc(total)}</text>`;return svgW(W,76,s,'strip diagram')}
+function gridRect(r,c){const g=24,W=c*g+20,H=r*g+20;let s='';for(let i=0;i<r;i++)for(let j=0;j<c;j++)s+=`<rect class="cell" x="${10+j*g}" y="${10+i*g}" width="${g}" height="${g}"/>`;return svgW(W,H,s,`rectangle ${r} by ${c} unit squares`)}
+const SHAPES={rect:[[20,30],[180,30],[180,140],[20,140]],tri:[[140,20],[260,150],[20,150]],trap:[[80,30],[200,30],[260,140],[20,140]],
+ pent:[[140,15],[255,80],[215,160],[65,160],[25,80]],hex:[[80,20],[200,20],[260,90],[200,160],[80,160],[20,90]],lshape:[[30,20],[130,20],[130,90],[250,90],[250,160],[30,160]]};
+function polyFig(kind,labels){const P=SHAPES[kind];const cx=P.reduce((a,p)=>a+p[0],0)/P.length,cy=P.reduce((a,p)=>a+p[1],0)/P.length;let s=`<polygon class="poly" points="${P.map(p=>p.join(',')).join(' ')}"/>`;
+  P.forEach((p,i)=>{const q=P[(i+1)%P.length];if(labels[i]==null)return;let mx=(p[0]+q[0])/2,my=(p[1]+q[1])/2;const ex=q[0]-p[0],ey=q[1]-p[1],el=Math.hypot(ex,ey);let nx=ey/el,ny=-ex/el;if(nx*(mx-cx)+ny*(my-cy)<0){nx=-nx;ny=-ny}
+    const anc=Math.abs(nx)>.6?(nx>0?'start':'end'):'middle';mx+=nx*10;my+=ny*14+5;
+    s+=`<text class="tb" x="${mx}" y="${my}" text-anchor="${anc}">${esc(labels[i])}</text>`});return svgW(280,180,s,'polygon with side lengths')}
+function barGraph(cats,vals,scale,title,yT){const W=320,H=220,L0=40,B=180,T=24,max=Math.max(...vals);const top=Math.ceil((max+1)/scale)*scale;const sy=v=>B-(v/top)*(B-T);let s='';
+  for(let v=0;v<=top;v+=scale)s+=`<line class="gl" x1="${L0}" y1="${sy(v)}" x2="${W-8}" y2="${sy(v)}"/><text class="tm" x="${L0-6}" y="${sy(v)+4}" text-anchor="end">${v}</text>`;
+  const bw=(W-L0-16)/cats.length;cats.forEach((c,i)=>{s+=`<rect class="bar" x="${L0+8+i*bw+bw*.15}" y="${sy(vals[i])}" width="${bw*.7}" height="${B-sy(vals[i])}"/><text class="t" x="${L0+8+i*bw+bw/2}" y="${B+18}" text-anchor="middle">${esc(c)}</text>`});
+  s+=`<line class="ink" x1="${L0}" y1="${B}" x2="${W-8}" y2="${B}"/><line class="ink" x1="${L0}" y1="${T-6}" x2="${L0}" y2="${B}"/><text class="tb" x="${W/2}" y="14" text-anchor="middle">${esc(title)}</text>`;
+  return svgW(W,H,s,title)}
+function pictoHTML(cats,vals,key,title,keyTxt){return `<table class="tb picto"><caption>${esc(title)}</caption>${cats.map((c,i)=>`<tr><th>${esc(c)}</th><td>${'<span class="ico">★</span>'.repeat(vals[i]/key)}</td></tr>`).join('')}</table><p class="keyline"><span class="ico">★</span> = ${esc(keyTxt)}</p>`}
+const SOL={
+ cube:{n:L('cube','cubo'),f:6,e:12,v:8,d:'<path class="solid" d="M60 70 L150 70 L150 160 L60 160 Z"/><path class="solid" d="M60 70 L100 35 L190 35 L150 70 Z"/><path class="solid" d="M150 70 L190 35 L190 125 L150 160 Z"/><path class="hid" d="M60 160 L100 125 L190 125 M100 125 L100 35"/>'},
+ rprism:{n:L('rectangular prism','prisma rectangular'),f:6,e:12,v:8,d:'<path class="solid" d="M30 80 L180 80 L180 160 L30 160 Z"/><path class="solid" d="M30 80 L75 45 L225 45 L180 80 Z"/><path class="solid" d="M180 80 L225 45 L225 125 L180 160 Z"/><path class="hid" d="M30 160 L75 125 L225 125 M75 125 L75 45"/>'},
+ tprism:{n:L('triangular prism','prisma triangular'),f:5,e:9,v:6,d:'<path class="solid" d="M30 160 L80 70 L130 160 Z"/><path class="solid" d="M80 70 L200 50 L250 140 L130 160 Z"/><path class="hid" d="M30 160 L150 140 L250 140 M150 140 L200 50"/>'},
+ cyl:{n:L('cylinder','cilindro'),f:2,e:0,v:0,d:'<path class="solid" d="M60 40 L60 150 A60 18 0 0 0 180 150 L180 40"/><ellipse class="solid" cx="120" cy="40" rx="60" ry="18"/><path class="hid" d="M60 150 A60 18 0 0 1 180 150"/>'},
+ cone:{n:L('cone','cono'),f:1,e:0,v:1,d:'<path class="solid" d="M120 20 L60 150 A60 18 0 0 0 180 150 Z"/><path class="hid" d="M60 150 A60 18 0 0 1 180 150"/>'},
+ sph:{n:L('sphere','esfera'),f:0,e:0,v:0,d:'<circle class="solid" cx="120" cy="95" r="70"/><path class="hid" d="M50 95 A70 20 0 0 0 190 95"/>'}};
+const solidFig=k=>svgW(260,180,SOL[k].d,tx(SOL[k].n));
+const POLYS=[[3,L('triangle','triángulo')],[4,L('quadrilateral','cuadrilátero')],[5,L('pentagon','pentágono')],[6,L('hexagon','hexágono')],[8,L('octagon','octágono')]];
+
+/* ---------- shared figures for all grades (inline SVG, theme colors) ---------- */
+const tD=n=>r2(n).toLocaleString('en-US',{maximumFractionDigits:3});
+const tbl=(rows,head)=>`<table class="tb">${head?`<tr>${head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr>`:''}${rows.map(r=>`<tr>${r.map((c,i)=>i===0&&!head?`<th>${esc(c)}</th>`:`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</table>`;
+const xyTbl=(xs,ys,xl='x',yl='y')=>`<table class="tb"><tr><th>${esc(xl)}</th>${xs.map(v=>`<td>${esc(typeof v==='number'?fm(v):v)}</td>`).join('')}</tr><tr><th>${esc(yl)}</th>${ys.map(v=>`<td>${esc(typeof v==='number'?fm(v):v)}</td>`).join('')}</tr></table>`;
+const vTbl=(cols,rows)=>`<table class="tb"><tr>${cols.map(h=>`<th>${esc(h)}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${esc(typeof c==='number'?fm(c):c)}</td>`).join('')}</tr>`).join('')}</table>`;
+
+/* coordinate plot: lines, function curves, polygons, segments, points */
+let clipN=0;
+function plot(o){
+  const W=o.W||300,H=o.H||260,PL=38,PB=30,PT=12,PR=14;const[x0,x1]=o.xr,[y0,y1]=o.yr;
+  const sx=x=>PL+(x-x0)/(x1-x0)*(W-PL-PR), sy=y=>H-PB-(y-y0)/(y1-y0)*(H-PB-PT);
+  const xs=o.xs||nice((x1-x0)/8), ys=o.ys||nice((y1-y0)/6), xl=o.xl||xs, yl=o.yl||ys;
+  const ax=(y0<=0&&y1>=0)?sy(0):sy(y0), ay=(x0<=0&&x1>=0)?sx(0):sx(x0);
+  let g='',t='';
+  for(let i=Math.ceil(x0/xs-1e-9);i*xs<=x1+1e-9;i++){const x=r2(i*xs);g+=`<line class="gl" x1="${sx(x)}" y1="${sy(y0)}" x2="${sx(x)}" y2="${sy(y1)}"/>`;
+    if(!o.noLab&&Math.abs(x/xl-Math.round(x/xl))<1e-6&&!(x===0&&ay!==sx(x0)))t+=`<text class="lab" x="${sx(x)}" y="${ax+15}" text-anchor="middle">${fm(x)}</text>`}
+  for(let i=Math.ceil(y0/ys-1e-9);i*ys<=y1+1e-9;i++){const y=r2(i*ys);g+=`<line class="gl" x1="${sx(x0)}" y1="${sy(y)}" x2="${sx(x1)}" y2="${sy(y)}"/>`;
+    if(!o.noLab&&Math.abs(y/yl-Math.round(y/yl))<1e-6&&!(y===0&&ax!==sy(y0)))t+=`<text class="lab" x="${ay-5}" y="${sy(y)+4}" text-anchor="end">${fm(y)}</text>`}
+  if(!o.noLab&&ay!==sx(x0)&&ax!==sy(y0))t+=`<text class="lab" x="${ay-5}" y="${ax+14}" text-anchor="end">0</text>`;
+  const id='c'+(clipN++),cp=`clip-path="url(#${id})"`;
+  let sh=(o.regions||[]).map(r=>`<path class="reg" ${cp} d="${r.map(([x,y],i)=>(i?'L':'M')+sx(x)+' '+sy(y)).join(' ')}Z"/>`).join('');
+  sh+=(o.polys||[]).map(p=>`<polygon class="${p.c||'poly2'}" points="${p.p.map(([x,y])=>sx(x)+','+sy(y)).join(' ')}"/>`+(p.l||[]).map((l,i)=>l?`<text class="pl" x="${sx(p.p[i][0])+(p.p[i][0]>=(p.cx??0)?6:-6)}" y="${sy(p.p[i][1])+(p.p[i][1]>=(p.cy??0)?-6:14)}" text-anchor="${p.p[i][0]>=(p.cx??0)?'start':'end'}">${esc(l)}</text>`:'').join('')).join('');
+  let ln=(o.lines||[]).map(l=>l.v!=null?`<line class="${l.c||'ln'}" ${cp} x1="${sx(l.v)}" y1="${sy(y0)}" x2="${sx(l.v)}" y2="${sy(y1)}"${l.d?' stroke-dasharray="6 4"':''}/>`:`<line class="${l.c||'ln'}" ${cp} x1="${sx(x0)}" y1="${sy(l.m*x0+l.b)}" x2="${sx(x1)}" y2="${sy(l.m*x1+l.b)}"${l.d?' stroke-dasharray="6 4"':''}/>`).join('');
+  ln+=(o.fns||[]).map(fn=>{const a=fn.a??x0,b=fn.b??x1,N=160;let d='',pen=false;for(let i=0;i<=N;i++){const x=a+(b-a)*i/N,y=fn.f(x);if(!isFinite(y)||y<y0-(y1-y0)||y>y1+(y1-y0)){pen=false;continue}d+=(pen?'L':'M')+sx(x).toFixed(1)+' '+sy(y).toFixed(1)+' ';pen=true}
+    return`<path class="${fn.c||'crv'}" ${cp} d="${d}"${fn.d?' stroke-dasharray="6 4"':''}/>`}).join('');
+  ln+=(o.segs||[]).map(([a,b,c])=>`<line class="${c||'ln'}" x1="${sx(a[0])}" y1="${sy(a[1])}" x2="${sx(b[0])}" y2="${sy(b[1])}"/>`).join('');
+  let dots=(o.dots||[]).map(([x,y])=>`<circle class="dot" cx="${sx(x)}" cy="${sy(y)}" r="4"/>`).join('');
+  let pts=(o.pts||[]).map(p=>`<circle class="${p.open?'open':'pt'}" cx="${sx(p.x)}" cy="${sy(p.y)}" r="5"/>`+(p.l?`<text class="pl" x="${sx(p.x)+8}" y="${sy(p.y)-8}">${esc(p.l)}</text>`:'')).join('');
+  const axes=`<line class="ax" x1="${sx(x0)}" y1="${ax}" x2="${sx(x1)}" y2="${ax}"/><line class="ax" x1="${ay}" y1="${sy(y0)}" x2="${ay}" y2="${sy(y1)}"/>`;
+  const titles=(o.xt?`<text class="tl" x="${W-PR}" y="${H-4}" text-anchor="end">${esc(o.xt)}</text>`:'')+(o.yt?`<text class="tl" x="${PL+4}" y="${PT+10}">${esc(o.yt)}</text>`:'');
+  return `<svg class="plot" viewBox="0 0 ${W} ${H}" style="width:${W}px" role="img" aria-label="${esc(o.aria||'graph')}"><defs><clipPath id="${id}"><rect x="${sx(x0)}" y="${sy(y1)}" width="${sx(x1)-sx(x0)}" height="${sy(y0)-sy(y1)}"/></clipPath></defs>${g}${axes}${sh}${ln}${dots}${pts}${t}${titles}</svg>`;
+}
+
+/* number line: min..max, tick every `step`, label every `lab` ticks; pts [{v,l,open}], ray {v,dir:+1/-1,open} */
+function numLineG(o){const W=o.W||340,x0=24,x1=W-24,y=o.ray?46:40,{min,max}=o,step=o.step||1;const sx=v=>x0+(v-min)/(max-min)*(x1-x0);
+  let s=`<line class="ink" x1="${x0-12}" y1="${y}" x2="${x1+12}" y2="${y}"/><path class="ink" fill="none" d="M${x0-6} ${y-5} L${x0-13} ${y} L${x0-6} ${y+5} M${x1+6} ${y-5} L${x1+13} ${y} L${x1+6} ${y+5}"/>`;
+  const n=Math.round((max-min)/step);for(let i=0;i<=n;i++){const v=min+i*step,x=sx(v),big=i%(o.lab||1)===0;s+=`<line class="ink" x1="${x}" y1="${y-(big?8:5)}" x2="${x}" y2="${y+(big?8:5)}"/>`;
+    if(big&&!o.noLab)s+=`<text class="t" x="${x}" y="${y+26}" text-anchor="middle">${esc(o.fmt?o.fmt(v):fm(v))}</text>`}
+  if(o.ray){const r=o.ray,x=sx(r.v),xe=r.dir>0?x1+10:x0-10;s+=`<line class="acc" x1="${x}" y1="${y}" x2="${xe}" y2="${y}" stroke-width="5"/><path class="accf" d="M${xe} ${y-7} L${xe+(r.dir>0?10:-10)} ${y} L${xe} ${y+7}Z"/><circle class="${r.open?'off':'dotm'}" cx="${x}" cy="${y}" r="7"/>`}
+  for(const p of o.pts||[]){const x=sx(p.v);s+=`<circle class="${p.open?'off':'dotm'}" cx="${x}" cy="${y}" r="7"/>`+(p.l?`<text class="tb" x="${x}" y="${y-16}" text-anchor="middle">${esc(p.l)}</text>`:'')}
+  return svgW(W,o.ray?80:76,s,o.aria||'number line')}
+
+/* dot plot from a list of values on integer (or step) positions */
+function dotPlotG(vals,min,max,title,step=1,fmtF){const W=340,x0=24,x1=W-24,B=150;const n=Math.round((max-min)/step),sx=v=>x0+(v-min)/(max-min)*(x1-x0);let s='';
+  const cnt={};vals.forEach(v=>{const k=String(r2(v));cnt[k]=(cnt[k]||0)+1});
+  s+=`<line class="ink" x1="${x0-8}" y1="${B}" x2="${x1+8}" y2="${B}"/>`;
+  for(let i=0;i<=n;i++){const v=r2(min+i*step),x=sx(v);s+=`<line class="ink" x1="${x}" y1="${B}" x2="${x}" y2="${B+6}"/><text class="t" x="${x}" y="${B+22}" text-anchor="middle">${esc(fmtF?fmtF(v):fm(v))}</text>`;
+    for(let j=0;j<(cnt[String(v)]||0);j++)s+=`<circle class="dotm" cx="${x}" cy="${B-12-j*16}" r="6.5"/>`}
+  if(title)s+=`<text class="tb" x="${W/2}" y="16" text-anchor="middle">${esc(title)}</text>`;
+  return svgW(W,B+32,s,title||'dot plot')}
+
+/* box plots on one scale; groups [{n:'A',q:[min,q1,med,q3,max]}] */
+function boxPlots(groups,min,max,step,title){const W=340,x0=60,x1=W-20,sx=v=>x0+(v-min)/(max-min)*(x1-x0),rowH=56,T=title?28:8,B=T+groups.length*rowH;let s='';
+  groups.forEach((gp,i)=>{const yc=T+i*rowH+rowH/2,[a,b,c,d,e]=gp.q;
+    s+=`<text class="tb" x="8" y="${yc+5}">${esc(gp.n)}</text><line class="ink" x1="${sx(a)}" y1="${yc}" x2="${sx(b)}" y2="${yc}"/><line class="ink" x1="${sx(d)}" y1="${yc}" x2="${sx(e)}" y2="${yc}"/>`+
+      `<rect class="soft" x="${sx(b)}" y="${yc-14}" width="${sx(d)-sx(b)}" height="28"/><line class="ink" x1="${sx(c)}" y1="${yc-14}" x2="${sx(c)}" y2="${yc+14}"/>`+
+      `<line class="ink" x1="${sx(a)}" y1="${yc-8}" x2="${sx(a)}" y2="${yc+8}"/><line class="ink" x1="${sx(e)}" y1="${yc-8}" x2="${sx(e)}" y2="${yc+8}"/>`});
+  s+=`<line class="ink" x1="${x0}" y1="${B+4}" x2="${x1}" y2="${B+4}"/>`;
+  for(let v=min;v<=max+1e-9;v+=step)s+=`<line class="ink" x1="${sx(v)}" y1="${B+4}" x2="${sx(v)}" y2="${B+10}"/><text class="t" x="${sx(v)}" y="${B+26}" text-anchor="middle">${fm(v)}</text>`;
+  if(title)s+=`<text class="tb" x="${W/2}" y="16" text-anchor="middle">${esc(title)}</text>`;
+  return svgW(W,B+34,s,title||'box plots')}
+
+/* circle graph; parts [{l, p (percent)}] */
+function circleGraph(parts,title){const W=320,H=220,cx=110,cy=118,R=88;let s='',a=-Math.PI/2;const cls=['accf','mk','soft','on','off'];
+  parts.forEach((p,i)=>{const da=p.p/100*2*Math.PI,b=a+da,x1=cx+R*Math.cos(a),y1=cy+R*Math.sin(a),x2=cx+R*Math.cos(b),y2=cy+R*Math.sin(b);
+    s+=`<path class="${cls[i%cls.length]}" stroke="var(--ink)" stroke-width="1.5" d="M${cx} ${cy} L${x1} ${y1} A${R} ${R} 0 ${da>Math.PI?1:0} 1 ${x2} ${y2} Z"/>`;
+    const m=(a+b)/2;s+=`<text class="tb" x="${cx+R*.62*Math.cos(m)}" y="${cy+R*.62*Math.sin(m)+5}" text-anchor="middle">${p.p}%</text>`;
+    s+=`<rect class="${cls[i%cls.length]}" stroke="var(--ink)" x="214" y="${40+i*26}" width="16" height="16"/><text class="t" x="236" y="${53+i*26}">${esc(p.l)}</text>`;a=b});
+  if(title)s+=`<text class="tb" x="${W/2}" y="16" text-anchor="middle">${esc(title)}</text>`;return svgW(W,H,s,title||'circle graph')}
+
+/* labeled polygon from arbitrary points (pixel space); labels on edges; opt heights [[p,q,label]] dashed */
+function shapeFig(P,labels,o={}){const W=o.W||300,H=o.H||190;const cx=P.reduce((a,p)=>a+p[0],0)/P.length,cy=P.reduce((a,p)=>a+p[1],0)/P.length;
+  let s=`<polygon class="poly" points="${P.map(p=>p.join(',')).join(' ')}"/>`;
+  P.forEach((p,i)=>{const q=P[(i+1)%P.length];if(!labels||labels[i]==null)return;let mx=(p[0]+q[0])/2,my=(p[1]+q[1])/2;const ex=q[0]-p[0],ey=q[1]-p[1],el=Math.hypot(ex,ey);let nx=ey/el,ny=-ex/el;if(nx*(mx-cx)+ny*(my-cy)<0){nx=-nx;ny=-ny}
+    const anc=Math.abs(nx)>.6?(nx>0?'start':'end'):'middle';mx+=nx*10;my+=ny*14+5;s+=`<text class="tb" x="${mx}" y="${my}" text-anchor="${anc}">${esc(labels[i])}</text>`});
+  for(const[a,b,l]of o.dash||[]){s+=`<line class="dash" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/>`;if(l)s+=`<text class="tb" x="${(a[0]+b[0])/2+6}" y="${(a[1]+b[1])/2+5}">${esc(l)}</text>`;
+    const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,k=9;s+=`<path class="thin" fill="none" d="M${b[0]-ux*k} ${b[1]-uy*k} l${-uy*k} ${ux*k} l${ux*k} ${uy*k}"/>`}
+  for(const[p,l]of o.vlab||[])s+=`<text class="tb" x="${p[0]}" y="${p[1]}" text-anchor="middle">${esc(l)}</text>`;
+  for(const m of o.right||[]){const[a,b,c]=m,k=12,u=[(a[0]-b[0]),(a[1]-b[1])],v=[(c[0]-b[0]),(c[1]-b[1])],lu=Math.hypot(...u),lv=Math.hypot(...v);
+    s+=`<path class="thin" fill="none" d="M${b[0]+u[0]/lu*k} ${b[1]+u[1]/lu*k} l${v[0]/lv*k} ${v[1]/lv*k} l${-u[0]/lu*k} ${-u[1]/lu*k}"/>`}
+  if(o.extra)s+=o.extra;
+  return svgW(W,H,s,o.aria||'figure')}
+
+/* rectangular prism with labels l (front width), w (depth), h (height) */
+function prismFig(l,w,h,o={}){const s=`<path class="solid" d="M40 80 L200 80 L200 170 L40 170 Z"/><path class="solid" d="M40 80 L90 40 L250 40 L200 80 Z"/><path class="solid" d="M200 80 L250 40 L250 130 L200 170 Z"/><path class="hid" d="M40 170 L90 130 L250 130 M90 130 L90 40"/>`+
+  `<text class="tb" x="120" y="190" text-anchor="middle">${esc(l)}</text><text class="tb" x="236" y="164">${esc(w)}</text><text class="tb" x="32" y="130" text-anchor="end">${esc(h)}</text>`;return svgW(300,200,s,o.aria||'rectangular prism')}
+/* triangular prism: triangle base b, triangle height th, prism length len */
+function triPrismFig(b,th,len){const s=`<path class="solid" d="M30 170 L80 60 L130 170 Z"/><path class="solid" d="M80 60 L230 40 L280 150 L130 170 Z"/><path class="hid" d="M30 170 L180 150 L280 150 M180 150 L230 40"/><line class="dash" x1="80" y1="60" x2="80" y2="170"/>`+
+  `<text class="tb" x="80" y="190" text-anchor="middle">${esc(b)}</text><text class="tb" x="86" y="128">${esc(th)}</text><text class="tb" x="215" y="176">${esc(len)}</text>`;return svgW(300,200,s,'triangular prism')}
+/* square/rectangular pyramid with base l×w and height h */
+function pyramidFig(l,w,h){const s=`<path class="solid" d="M40 160 L190 160 L240 125 L150 30 Z"/><path class="solid" d="M40 160 L190 160 L150 30 Z"/><path class="hid" d="M40 160 L90 125 L240 125 M90 125 L150 30"/><line class="dash" x1="150" y1="30" x2="140" y2="142"/>`+
+  `<text class="tb" x="115" y="182" text-anchor="middle">${esc(l)}</text><text class="tb" x="222" y="155">${esc(w)}</text><text class="tb" x="150" y="100">${esc(h)}</text>`;return svgW(280,195,s,'pyramid')}
+/* circle with radius or diameter label */
+function circleFig(lab,diam){const s=`<circle class="soft" cx="130" cy="100" r="88"/><circle class="dotm" cx="130" cy="100" r="3.5"/>`+(diam?`<line class="ink" x1="42" y1="100" x2="218" y2="100"/><text class="tb" x="130" y="90" text-anchor="middle">${esc(lab)}</text>`:`<line class="ink" x1="130" y1="100" x2="218" y2="100"/><text class="tb" x="172" y="90" text-anchor="middle">${esc(lab)}</text>`);return svgW(260,200,s,'circle')}
+/* cube-unit prism drawing (for volume by counting) */
+function cubesFig(l,w,h){const u=18,dx=9,dy=-7;let s='';for(let z=0;z<h;z++)for(let y=w-1;y>=0;y--)for(let x=0;x<l;x++){const X=20+x*u+y*dx,Y=40+(h-z)*u+y*dy+w*7;
+  s+=`<path class="soft" stroke="var(--ink)" stroke-width="1" d="M${X} ${Y} h${u} v${-u} h${-u}Z"/><path class="on" stroke-width="1" d="M${X} ${Y-u} l${dx} ${dy} h${u} l${-dx} ${-dy}Z"/><path class="mk" stroke-width="1" d="M${X+u} ${Y} l${dx} ${dy} v${-u} l${-dx} ${-dy}Z"/>`}
+  const W=40+l*u+w*dx+10,H=60+h*u+w*7;return svgW(W,H,s,`prism made of unit cubes`)}
+
+/* ---------- fraction helpers ---------- */
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1};
+const lcm=(a,b)=>a/gcd(a,b)*b;
+/* simplified fraction text: 7/4 → "7/4" (improper) */
+const frS=(n,d)=>{if(d<0){n=-n;d=-d}const g=gcd(n,d);n/=g;d/=g;return d===1?fm(n):`${n<0?'−':''}${Math.abs(n)}/${d}`};
+/* mixed number text: 7/4 → "1 3/4" */
+const mixS=(n,d)=>{if(d<0){n=-n;d=-d}const g=gcd(n,d);n/=g;d/=g;if(d===1)return fm(n);const s=n<0?'−':'',a=Math.abs(n),w=Math.floor(a/d),r=a%d;return w?`${s}${w} ${r}/${d}`:`${s}${r}/${d}`};
+const frBoth=(n,d)=>{const a=frS(n,d),b=mixS(n,d);return a===b?a:`${b} (${a})`};
+
+/* ---------- problem generators, one per skill ---------- */
+const G={};
+const dS=x=>String(+x.toFixed(3));                 // decimal text without trailing zeros
+const pad3=x=>x.toFixed(3);
+const YN=()=>[L('Yes','Sí'),L('No','No')];
+
+G['5.2B']=()=>{const w=ri(0,12);let v;
+  do{const a=ri(1,9),b=ri(0,9),c=ri(1,9);v=[...new Set([w+a/10+b/100+c/1000,w+a/10+c/100+b/1000,w+a/10+b/100,w+b/10+a/100+c/1000,w+a/10+c/1000,w+c/10+b/100].map(x=>+x.toFixed(3)))].filter(x=>x>w)}while(v.length<4);
+  v=shuf(v).slice(0,4);const asc=v.slice().sort((a,b)=>a-b);
+  const placeMC=mc(L('tenths','décimas'),[L('hundredths','centésimas'),L('thousandths','milésimas'),L('ones','unidades')]);
+  if(Math.random()<.5){const desc=asc.slice().reverse(),byLen=v.slice().sort((a,b)=>dS(a).length-dS(b).length||a-b);
+    const big=Math.random()<.5,want=big?desc:asc;const J2=a=>a.map(dS).join(', ');
+    const m=mc(J2(want),[J2(big?asc:desc),J2(byLen),J2(byLen.slice().reverse()),J2(shuf(v))]);
+    const lm=mc(dS(big?desc[0]:asc[0]),v.map(dS));
+    return{type:'mc',mono:true,text:big?L(`Order these decimals from greatest to least: ${v.map(dS).join(', ')}`,`Ordena estos decimales de mayor a menor: ${v.map(dS).join(', ')}`):L(`Order these decimals from least to greatest: ${v.map(dS).join(', ')}`,`Ordena estos decimales de menor a mayor: ${v.map(dS).join(', ')}`),
+      choices:m.choices,ans:m.ans,ansText:J2(want),
+      hint:L('Write every number with three decimal places (add zeros), line up the decimal points, then compare place by place from the left.','Escribe todos los números con tres lugares decimales (agrega ceros), alinea los puntos decimales y compara lugar por lugar desde la izquierda.'),
+      g:[S1(L('The ones digits are the same. Which place do you compare next?','Las unidades son iguales. ¿Qué lugar comparas después?'),placeMC.ans,L('Move one place to the right of the decimal point.','Avanza un lugar a la derecha del punto decimal.'),{choices:placeMC.choices}),
+        S1(big?L('Which number is the greatest?','¿Cuál número es el mayor?'):L('Which number is the least?','¿Cuál número es el menor?'),lm.ans,L(`Write them as ${v.map(pad3).join(', ')} and compare digit by digit.`,`Escríbelos como ${v.map(pad3).join(', ')} y compara dígito por dígito.`),{choices:lm.choices,mono:true}),
+        S1(L('Now choose the full order.','Ahora elige el orden completo.'),m.ans,L('A longer decimal is not always greater. Compare the digits, not how many there are.','Un decimal más largo no siempre es mayor. Compara los dígitos, no cuántos hay.'),{choices:m.choices,mono:true})],
+      steps:[L('Add zeros so every number has three decimal places:','Agrega ceros para que todos tengan tres lugares decimales:'),{m:v.map(pad3).join('   ')},L(big?'Greatest to least:':'Least to greatest:',big?'De mayor a menor:':'De menor a mayor:'),{m:J2(want)}]}}
+  const[p,q]=v;const sym=p>q?'>':'<';const m=mc(`${dS(p)} ${sym} ${dS(q)}`,[`${dS(p)} ${sym==='>'?'<':'>'} ${dS(q)}`,`${dS(p)} = ${dS(q)}`]);
+  let k=0;const P=pad3(p).replace('.',''),Q=pad3(q).replace('.','');while(P[k]===Q[k])k++;const nm=[L('ones','unidades'),L('tenths','décimas'),L('hundredths','centésimas'),L('thousandths','milésimas')][k-String(w).length+1]||L('tenths','décimas');
+  const dm=mc(nm,[L('tenths','décimas'),L('hundredths','centésimas'),L('thousandths','milésimas')]);
+  return{type:'mc',mono:true,text:L('Which comparison is true?','¿Cuál comparación es verdadera?'),choices:m.choices,ans:m.ans,ansText:`${dS(p)} ${sym} ${dS(q)}`,
+    hint:L('Line up the decimal points. The first place where the digits differ decides which number is greater.','Alinea los puntos decimales. El primer lugar donde los dígitos son diferentes decide cuál número es mayor.'),
+    g:[S1(L(`Write both with three decimal places: ${pad3(p)} and ${pad3(q)}. In which place are the digits first different?`,`Escribe los dos con tres lugares decimales: ${pad3(p)} y ${pad3(q)}. ¿En qué lugar son diferentes los dígitos por primera vez?`),dm.ans,L('Compare from left to right.','Compara de izquierda a derecha.'),{choices:dm.choices}),
+      S1(L('Which comparison is true?','¿Cuál comparación es verdadera?'),m.ans,L('The number with the greater digit in that place is greater.','El número con el dígito mayor en ese lugar es el mayor.'),{choices:m.choices,mono:true})],
+    steps:[{m:`${pad3(p)}\n${pad3(q)}`},L(`They first differ in the ${nm.en} place.`,`Son diferentes por primera vez en las ${nm.es}.`),{m:`${dS(p)} ${sym} ${dS(q)}`}]}};
+
+G['5.3E']=()=>{const k=pick(['money','dd','dw']);let A,da,B,db,text,u='';
+  if(k==='money'){A=ri(105,899);da=2;B=pick([2,3,4,5,6,15,25,35]);db=B>9?1:0;const it=pick([{en:'Grapes',u:'pound',us:'pounds',es:'Las uvas',ue:'la libra',ues:'libras'},{en:'Chicken',u:'pound',us:'pounds',es:'El pollo',ue:'la libra',ues:'libras'},{en:'Gas',u:'gallon',us:'gallons',es:'La gasolina',ue:'el galón',ues:'galones'},{en:'Ribbon',u:'yard',us:'yards',es:'El listón',ue:'la yarda',ues:'yardas'}]);
+    const price=money(A/100),qty=dS(B/10**db);u='$';const pl=it.es.startsWith('Las')?'cuestan':'cuesta';
+    text=L(`${it.en} costs ${price} per ${it.u}. How much do ${qty} ${it.us} cost?`,`${it.es} ${pl} ${price} ${it.ue}. ¿Cuánto cuestan ${qty} ${it.ues}?`)}
+  else if(k==='dd'){A=ri(12,95);da=1;B=ri(12,49);db=1;if(A%10===0)A++;if(B%10===0)B++;text=L(`${dS(A/10)} × ${dS(B/10)} = ?`,`${dS(A/10)} × ${dS(B/10)} = ?`)}
+  else{A=ri(105,975);da=2;if(A%10===0)A+=3;B=ri(3,48);db=0;const c=pick([{en:'A runner jogs',es:'Una corredora trota',u:'kilometers',ue:'kilómetros'},{en:'A cyclist rides',es:'Un ciclista recorre',u:'kilometers',ue:'kilómetros'},{en:'A leaky tank loses',es:'Un tanque con una fuga pierde',u:'liters',ue:'litros'}]);
+    text=L(`${c.en} ${dS(A/100)} ${c.u} each day. How many ${c.u} is that in ${B} days?`,`${c.es} ${dS(A/100)} ${c.ue} cada día. ¿Cuántos ${c.ue} son en ${B} días?`)}
+  const P=A*B,pl=da+db,ans=P/10**pl,a=(A/10**da).toFixed(da),b=(B/10**db).toFixed(db);
+  return{type:'num',text,ans,ansText:u?money(ans):dS(ans),tol:.0051,
+    hint:L('Multiply as if there were no decimal points. Then count the decimal places in both factors and put that many in the product.','Multiplica como si no hubiera puntos decimales. Luego cuenta los lugares decimales de los dos factores y pon esa cantidad en el producto.'),
+    g:[N1(L(`Ignore the decimal points: ${A} × ${B} = ?`,`Ignora los puntos decimales: ${A} × ${B} = ?`),P,L('Use the standard algorithm or partial products.','Usa el algoritmo usual o productos parciales.')),
+      N1(L(`How many decimal places are in ${a} and ${b} together?`,`¿Cuántos lugares decimales hay en total en ${a} y ${b}?`),pl,L(`${a} has ${da} and ${b} has ${db}.`,`${a} tiene ${da} y ${b} tiene ${db}.`)),
+      S1(L(`Place the decimal point in ${P}. What is ${a} × ${b}?`,`Coloca el punto decimal en ${P}. ¿Cuánto es ${a} × ${b}?`),ans,L(`Count ${pl} places from the right.`,`Cuenta ${pl} lugares desde la derecha.`),{tol:.0051,at:dS(ans)})],
+    steps:[{m:`${A} × ${B} = ${P}`},L(`${a} × ${b} has ${pl} decimal places in all.`,`${a} × ${b} tiene ${pl} lugares decimales en total.`),{m:`${a} × ${b} = ${(P/10**pl).toFixed(pl)}`},...(u?[L(`Cost: ${money(ans)}`,`Costo: ${money(ans)}`)]:[])]}};
+
+G['5.3G']=()=>{const k=pick(['dw','dd','money']);
+  if(k==='dd'){const d=ri(2,9),q=ri(6,48),D=q*d/10,ds=dS(d/10),Ds=dS(D);
+    return{type:'num',text:L(`A ribbon is ${Ds} meters long. It is cut into pieces that are each ${ds} meter long. How many pieces are there?`,`Un listón mide ${Ds} metros. Se corta en pedazos de ${ds} metro cada uno. ¿Cuántos pedazos hay?`),ans:q,ansText:String(q),
+      hint:L('Multiply the divisor and the dividend by 10 so the divisor is a whole number. The quotient stays the same.','Multiplica el divisor y el dividendo por 10 para que el divisor sea un número entero. El cociente no cambia.'),
+      g:[N1(L(`Multiply both numbers by 10. ${ds} × 10 = ?`,`Multiplica los dos números por 10. ${ds} × 10 = ?`),d,L('Move the decimal point one place to the right.','Mueve el punto decimal un lugar a la derecha.')),
+        N1(L(`${Ds} × 10 = ?`,`${Ds} × 10 = ?`),q*d,L('Move the decimal point one place to the right.','Mueve el punto decimal un lugar a la derecha.')),
+        N1(L(`Now divide: ${q*d} ÷ ${d} = ?`,`Ahora divide: ${q*d} ÷ ${d} = ?`),q,L('Use a multiplication fact or long division.','Usa una tabla de multiplicar o la división larga.'))],
+      steps:[{m:`${Ds} ÷ ${ds}`},L('Multiply both by 10:','Multiplica los dos por 10:'),{m:`${q*d} ÷ ${d} = ${q}`}]}}
+  const d=k==='money'?ri(3,24):ri(2,25),qc=ri(105,940),q=qc/100,D=+(q*d).toFixed(2),Ds=k==='money'?money(D):dS(D);
+  const text=k==='money'?L(`${d} friends share a bill of ${Ds} equally. How much does each friend pay?`,`${d} amigos pagan una cuenta de ${Ds} en partes iguales. ¿Cuánto paga cada uno?`):L(`${dS(D)} ÷ ${d} = ?`,`${dS(D)} ÷ ${d} = ?`);
+  const est=Math.round(D/d),em=mc(String(est),[String(est*10),String(Math.max(1,Math.round(est/10))),String(est+5),String(est*100)]);
+  return{type:'num',text,ans:q,ansText:k==='money'?money(q):dS(q),tol:.0051,
+    hint:L('Divide as with whole numbers and keep the decimal point in the quotient straight above the decimal point in the dividend.','Divide como con números enteros y coloca el punto decimal del cociente justo arriba del punto decimal del dividendo.'),
+    g:[S1(L(`Estimate first. ${dS(D)} ÷ ${d} is about which number?`,`Primero estima. ${dS(D)} ÷ ${d} es aproximadamente ¿cuál número?`),em.ans,
+        L(`${d} × ${est} = ${d*est}, which is close to ${dS(D)}.`,`${d} × ${est} = ${d*est}, que está cerca de ${dS(D)}.`),{choices:em.choices,mono:true}),
+      N1(L(`Divide without the decimal point: ${qc*d} ÷ ${d} = ?`,`Divide sin el punto decimal: ${qc*d} ÷ ${d} = ?`),qc,L('Use long division.','Usa la división larga.')),
+      S1(L(`The dividend has 2 decimal places, so the quotient does too. What is ${dS(D)} ÷ ${d}?`,`El dividendo tiene 2 lugares decimales, así que el cociente también. ¿Cuánto es ${dS(D)} ÷ ${d}?`),q,L(`Put the decimal point in ${qc} so the answer is close to your estimate, ${est}.`,`Coloca el punto decimal en ${qc} para que la respuesta esté cerca de tu estimación, ${est}.`),{tol:.0051,at:dS(q)})],
+    steps:[L(`Estimate: about ${est}`,`Estimación: aproximadamente ${est}`),{m:`${D.toFixed(2)} ÷ ${d} = ${q.toFixed(2)}`},L(`Check: ${d} × ${q.toFixed(2)} = ${D.toFixed(2)}`,`Comprueba: ${d} × ${q.toFixed(2)} = ${D.toFixed(2)}`)]}};
+G['5.3K']=()=>{const k=pick(['add','sub','mix','dec']);
+  if(k==='dec'){const a=ri(105,995)/100,b=ri(12,95)/10,add=Math.random()<.5,big=Math.max(a,b),sm=Math.min(a,b),ans=+(add?a+b:big-sm).toFixed(2);
+    const t=add?L(`Ana walks ${dS(a)} km in the morning and ${dS(b)} km in the afternoon. How far does she walk in all?`,`Ana camina ${dS(a)} km en la mañana y ${dS(b)} km en la tarde. ¿Cuánto camina en total?`):L(`A tank holds ${dS(big)} liters. ${dS(sm)} liters are used. How many liters are left?`,`Un tanque tiene ${dS(big)} litros. Se usan ${dS(sm)} litros. ¿Cuántos litros quedan?`);
+    const x=add?a:big,y=add?b:sm,ym=mc(y.toFixed(2),[(y/10).toFixed(3),String(Math.round(y*100)),(y*10).toFixed(1)]);
+    return{type:'num',text:t,ans,ansText:dS(ans),tol:.001,hint:L('Line up the decimal points. Add zeros so both numbers have the same number of decimal places.','Alinea los puntos decimales. Agrega ceros para que los dos números tengan la misma cantidad de lugares decimales.'),
+      g:[S1(L(`Write ${dS(y)} with two decimal places.`,`Escribe ${dS(y)} con dos lugares decimales.`),ym.ans,L('Add a zero at the end if needed. It does not change the value.','Agrega un cero al final si hace falta. No cambia el valor.'),{choices:ym.choices,mono:true}),
+        S1(L(`${x.toFixed(2)} ${add?'+':'−'} ${y.toFixed(2)} = ?`,`${x.toFixed(2)} ${add?'+':'−'} ${y.toFixed(2)} = ?`),ans,L('Work from right to left and regroup when you need to.','Trabaja de derecha a izquierda y reagrupa cuando lo necesites.'),{at:dS(ans)})],
+      steps:[{m:`  ${x.toFixed(2)}\n${add?'+':'−'} ${y.toFixed(2)}\n  ${ans.toFixed(2)}`}]}}
+  const D=[2,3,4,5,6,8,10,12];let d1,d2;do{d1=pick(D);d2=pick(D)}while(d1===d2);
+  const co=d=>pick(Array.from({length:d-1},(_,i)=>i+1).filter(i=>gcd(i,d)===1));let n1=co(d1),n2=co(d2);let w1=0,w2=0;if(k==='mix'){w1=ri(2,5);w2=ri(1,w1-1)}
+  const sub=k!=='add';let A=w1*d1+n1,B=w2*d2+n2;if(sub&&A/d1<B/d2){[A,B]=[B,A];[d1,d2]=[d2,d1];[n1,n2]=[n2,n1];[w1,w2]=[w2,w1]}
+  if(sub&&A/d1===B/d2)return G['5.3K']();
+  const L2=lcm(d1,d2),a=A*L2/d1,b=B*L2/d2,r=sub?a-b:a+b;const ans=r/L2;
+  const sA=k==='mix'?mixS(A,d1):`${n1}/${d1}`,sB=k==='mix'?mixS(B,d2):`${n2}/${d2}`,op=sub?'−':'+';
+  return{type:'num',text:k==='mix'?L(`A recipe uses ${sA} cups of flour. Leo has used ${sB} cups so far. How many more cups does he need?`,`Una receta usa ${sA} tazas de harina. Leo ya usó ${sB} tazas. ¿Cuántas tazas más necesita?`):L(`${sA} ${op} ${sB} = ?`,`${sA} ${op} ${sB} = ?`),
+    ans,ansText:frBoth(r,L2),tol:.001,
+    hint:L('Find a common denominator first. Rewrite each fraction with it, then add or subtract the numerators.','Primero busca un denominador común. Reescribe cada fracción con él y luego suma o resta los numeradores.'),
+    g:[N1(L(`What is the least common denominator of ${d1} and ${d2}?`,`¿Cuál es el mínimo común denominador de ${d1} y ${d2}?`),L2,L(`List multiples of ${Math.max(d1,d2)} until one is also a multiple of ${Math.min(d1,d2)}.`,`Haz una lista de múltiplos de ${Math.max(d1,d2)} hasta que uno también sea múltiplo de ${Math.min(d1,d2)}.`)),
+      ...(d1===L2?[]:[N1(L(`Write ${frS(A,d1)} with denominator ${L2}. What is the numerator?`,`Escribe ${frS(A,d1)} con denominador ${L2}. ¿Cuál es el numerador?`),a,L(`Multiply top and bottom by ${L2/d1}.`,`Multiplica arriba y abajo por ${L2/d1}.`))]),
+      ...(d2===L2?[]:[N1(L(`Write ${frS(B,d2)} with denominator ${L2}. What is the numerator?`,`Escribe ${frS(B,d2)} con denominador ${L2}. ¿Cuál es el numerador?`),b,L(`Multiply top and bottom by ${L2/d2}.`,`Multiplica arriba y abajo por ${L2/d2}.`))]),
+      S1(L(`${a}/${L2} ${op} ${b}/${L2} = ?`,`${a}/${L2} ${op} ${b}/${L2} = ?`),ans,L(`${sub?'Subtract':'Add'} the numerators and keep the denominator ${L2}.`,`${sub?'Resta':'Suma'} los numeradores y deja el denominador ${L2}.`),{at:frBoth(r,L2)})],
+    steps:[L(`Common denominator: ${L2}`,`Denominador común: ${L2}`),{m:`${frS(A,d1)} = ${a}/${L2}    ${frS(B,d2)} = ${b}/${L2}`},{m:`${a}/${L2} ${op} ${b}/${L2} = ${r}/${L2}`+(`${r}/${L2}`===frBoth(r,L2)?'':` = ${frBoth(r,L2)}`)}]}};
+
+G['5.3L']=()=>{const d=ri(2,8),w=ri(2,6);
+  if(Math.random()<.5){const ans=w*d;
+    return{type:'num',text:L(`A coach has ${w} pounds of trail mix. She puts 1/${d} pound in each bag. How many bags can she fill?`,`Una entrenadora tiene ${w} libras de mezcla de frutos secos. Pone 1/${d} de libra en cada bolsa. ¿Cuántas bolsas puede llenar?`),
+      disp:()=>w<=5?fracBars(Array.from({length:w},(_,i)=>[0,d,i===0?'1 lb':'']),'whole bars split into equal parts'):'',ans,ansText:String(ans),
+      hint:L(`Ask: how many 1/${d}s fit in 1 whole? Then multiply by the number of wholes.`,`Pregúntate: ¿cuántos 1/${d} caben en 1 entero? Luego multiplica por el número de enteros.`),
+      g:[N1(L(`How many 1/${d}s are in 1 whole?`,`¿Cuántos 1/${d} hay en 1 entero?`),d,L(`1 whole = ${d}/${d}.`,`1 entero = ${d}/${d}.`)),
+        N1(L(`So how many 1/${d}s are in ${w} wholes? ${w} ÷ 1/${d} = ?`,`Entonces, ¿cuántos 1/${d} hay en ${w} enteros? ${w} ÷ 1/${d} = ?`),ans,L(`${w} groups of ${d}.`,`${w} grupos de ${d}.`))],
+      steps:[L(`Each whole holds ${d} parts of size 1/${d}.`,`Cada entero tiene ${d} partes de tamaño 1/${d}.`),{m:`${w} ÷ 1/${d} = ${w} × ${d} = ${ans}`}]}}
+  const ans=1/(w*d);
+  return{type:'num',text:L(`${w} friends share 1/${d} of a pizza equally. What fraction of the whole pizza does each friend get?`,`${w} amigos comparten 1/${d} de una pizza en partes iguales. ¿Qué fracción de la pizza entera le toca a cada uno?`),
+    disp:()=>fracBars([[1,d,'1/'+d],[1,d*w,'?']],'unit fraction split into equal parts'),ans,ansText:`1/${w*d}`,tol:.0001,
+    hint:L(`Splitting 1/${d} into ${w} equal parts makes each part ${w} times smaller, so the denominator becomes ${d} × ${w}.`,`Dividir 1/${d} en ${w} partes iguales hace cada parte ${w} veces más pequeña, así que el denominador se convierte en ${d} × ${w}.`),
+    g:[N1(L(`If every 1/${d} of the pizza is cut into ${w} pieces, how many pieces is the whole pizza?`,`Si cada 1/${d} de la pizza se corta en ${w} pedazos, ¿cuántos pedazos tiene la pizza entera?`),w*d,L(`${d} parts × ${w} pieces each.`,`${d} partes × ${w} pedazos cada una.`)),
+      S1(L(`1/${d} ÷ ${w} = ?`,`1/${d} ÷ ${w} = ?`),ans,L(`Each friend gets 1 of those ${w*d} pieces.`,`A cada amigo le toca 1 de esos ${w*d} pedazos.`),{tol:.0001,at:`1/${w*d}`})],
+    steps:[{m:`1/${d} ÷ ${w} = 1/(${d} × ${w}) = 1/${w*d}`},L(`Check: ${w} × 1/${w*d} = ${w}/${w*d} = 1/${d}`,`Comprueba: ${w} × 1/${w*d} = ${w}/${w*d} = 1/${d}`)]}};
+
+G['5.3I']=()=>{const d=pick([2,3,4,5,6,8]),n=ri(1,d-1),w=ri(2,9);const P=w*n,ans=P/d;
+  const c=pick([{en:`Each batch of muffins uses ${n}/${d} cup of sugar. How much sugar do ${w} batches use?`,es:`Cada tanda de panecillos usa ${n}/${d} de taza de azúcar. ¿Cuánta azúcar usan ${w} tandas?`},
+    {en:`Mia runs ${n}/${d} mile every day. How far does she run in ${w} days?`,es:`Mía corre ${n}/${d} de milla cada día. ¿Cuánto corre en ${w} días?`},
+    {en:`What is ${w} × ${n}/${d}?`,es:`¿Cuánto es ${w} × ${n}/${d}?`}]);
+  return{type:'num',text:L(c.en,c.es),disp:()=>w<=4?fracBars(Array.from({length:w},()=>[n,d,`${n}/${d}`]),'equal groups of a fraction'):'',ans,ansText:frBoth(P,d),
+    hint:L('Multiplying a whole number by a fraction is like adding the fraction that many times. Multiply the whole number by the numerator and keep the denominator.','Multiplicar un número entero por una fracción es como sumar la fracción esas veces. Multiplica el número entero por el numerador y deja el denominador.'),
+    g:[N1(L(`${w} groups of ${n}/${d}: how many pieces of size 1/${d} is that? (${w} × ${n})`,`${w} grupos de ${n}/${d}: ¿cuántas partes de tamaño 1/${d} son? (${w} × ${n})`),P,L('Multiply the whole number by the numerator.','Multiplica el número entero por el numerador.')),
+      S1(L(`So ${w} × ${n}/${d} = ${P}/${d}. Write it as a number (a mixed number is fine).`,`Entonces ${w} × ${n}/${d} = ${P}/${d}. Escríbelo como número (puede ser número mixto).`),ans,L(`${P} ÷ ${d}: the quotient is the whole number and the remainder goes over ${d}.`,`${P} ÷ ${d}: el cociente es el número entero y el residuo va sobre ${d}.`),{at:frBoth(P,d)})],
+    steps:[{m:`${w} × ${n}/${d} = ${w*n}/${d}`},{m:`${P}/${d} = ${mixS(P,d)}`}]}};
+
+G['5.4C']=()=>{const mult=Math.random()<.5,a=mult?ri(2,9):ri(2,15),xs=[1,2,3,4],f=x=>mult?a*x:x+a,ys=xs.map(f);
+  const rule=mult?`y = ${a}x`:`y = x + ${a}`;
+  const m=mc(rule,mult?[`y = x + ${a}`,`y = x + ${ys[1]-xs[1]}`,`y = ${a+1}x`]:[`y = ${a}x`,`y = ${a+1}x`,`y = x + ${a+1}`]);
+  if(Math.random()<.5){
+    const yc=[`(${xs[0]}, ${ys[0]})`];
+    return{type:'mc',mono:true,text:L('The table and graph show a pattern. Which rule matches?','La tabla y la gráfica muestran un patrón. ¿Cuál regla corresponde?'),
+      disp:()=>xyTbl(xs,ys)+plot({xr:[0,5],yr:[0,Math.ceil((ys[3]+2)/5)*5],xs:1,ys:nice((ys[3]+2)/6),pts:xs.map((x,i)=>({x,y:ys[i]})),aria:'points of the pattern'}),
+      choices:m.choices,ans:m.ans,ansText:rule,
+      hint:L('Test a rule on every pair. y = ax multiplies x by a. y = x + a adds a to x.','Prueba la regla con cada par. y = ax multiplica x por a. y = x + a le suma a a x.'),
+      g:[S1(L(`From x = 1 to x = 2, y goes from ${ys[0]} to ${ys[1]}. Does y grow by the same amount each time, or is y always the same multiple of x?`,`De x = 1 a x = 2, y pasa de ${ys[0]} a ${ys[1]}. ¿y siempre es x más el mismo número, o siempre es el mismo múltiplo de x?`),mult?1:0,
+          L(`Check: is ${ys[0]} − 1 equal to ${ys[1]} − 2? Is ${ys[0]} ÷ 1 equal to ${ys[1]} ÷ 2?`,`Revisa: ¿${ys[0]} − 1 es igual a ${ys[1]} − 2? ¿${ys[0]} ÷ 1 es igual a ${ys[1]} ÷ 2?`),{choices:[L('y is always x plus the same number','y siempre es x más el mismo número'),L('y is always the same multiple of x','y siempre es el mismo múltiplo de x')]}),
+        S1(L('Which rule matches every pair?','¿Cuál regla funciona con todos los pares?'),m.ans,L('Plug in x = 3 and see which rule gives the y in the table.','Sustituye x = 3 y mira cuál regla da la y de la tabla.'),{choices:m.choices,mono:true})],
+      steps:[{m:xs.map((x,i)=>`x = ${x} → y = ${ys[i]}`).join('\n')},L(mult?`Each y is ${a} times x.`:`Each y is x plus ${a}.`,mult?`Cada y es ${a} veces x.`:`Cada y es x más ${a}.`),{m:rule}]}}
+  const X=ri(6,12),Y=f(X);
+  return{type:'num',text:L(`The rule is ${rule}. The table shows the first terms. What is y when x = ${X}?`,`La regla es ${rule}. La tabla muestra los primeros términos. ¿Cuánto vale y cuando x = ${X}?`),
+    disp:()=>xyTbl([...xs,X],[...ys,'?']),ans:Y,ansText:String(Y),hint:L(`Substitute ${X} for x in the rule.`,`Sustituye x por ${X} en la regla.`),
+    g:[S1(L(`Check the rule with the table: when x = 2, what is y?`,`Comprueba la regla con la tabla: cuando x = 2, ¿cuánto vale y?`),ys[1],L(mult?`${a} × 2`:`2 + ${a}`,mult?`${a} × 2`:`2 + ${a}`)),
+      S1(L(`Now x = ${X}. y = ?`,`Ahora x = ${X}. y = ?`),Y,L(mult?`${a} × ${X}`:`${X} + ${a}`,mult?`${a} × ${X}`:`${X} + ${a}`))],
+    steps:[{m:rule},{m:mult?`y = ${a} × ${X} = ${Y}`:`y = ${X} + ${a} = ${Y}`}]}};
+
+G['5.8C']=()=>{const C=pick([{x:L('hours','horas'),y:L('miles','millas'),q:'Cuántas',k:pick([2,3,4,5]),s:L('A cyclist rides','Un ciclista recorre')},{x:L('weeks','semanas'),y:L('dollars saved','dólares ahorrados'),q:'Cuántos',k:pick([3,4,5,6]),s:L('Sara saves','Sara ahorra')},{x:L('minutes','minutos'),y:L('pages read','páginas leídas'),q:'Cuántas',k:pick([2,3,4]),s:L('Jon reads','Jon lee')}]);
+  const xs=shuf([1,2,3,4,5,6,7,8]).slice(0,4).sort((a,b)=>a-b),labs=['A','B','C','D'];const pts=xs.map((x,i)=>({x,y:x*C.k,l:labs[i]}));
+  const tgt=ri(0,3),P=pts[tgt];const ymax=Math.ceil((C.k*9)/5)*5;
+  const disp=()=>plot({xr:[0,9],yr:[0,ymax],xs:1,ys:nice(ymax/6),pts,xt:tx(C.x),yt:tx(C.y),aria:'points A to D'});
+  if(Math.random()<.5){const m=mc(P.l,labs);
+    return{type:'mc',mono:true,text:L(`${C.s.en} at a steady rate. Which point shows ${P.x} ${C.x.en} and ${P.y} ${C.y.en}?`,`${C.s.es} a un ritmo constante. ¿Cuál punto muestra ${P.x} ${C.x.es} y ${P.y} ${C.y.es}?`),disp,choices:m.choices,ans:m.ans,ansText:P.l,
+      hint:L('An ordered pair (x, y): start at 0, move right x, then up y.','Un par ordenado (x, y): empieza en 0, avanza x a la derecha y luego sube y.'),
+      g:[N1(L('The ordered pair is (x, y). How far right do you move?','El par ordenado es (x, y). ¿Cuánto avanzas a la derecha?'),P.x,L(`x is the number of ${C.x.en}.`,`x es el número de ${C.x.es}.`)),
+        N1(L('How far up do you move?','¿Cuánto subes?'),P.y,L(`y is the number of ${C.y.en}.`,`y es el número de ${C.y.es}.`)),
+        S1(L('Which point is there?','¿Cuál punto está ahí?'),m.ans,L(`Look for the point at (${P.x}, ${P.y}).`,`Busca el punto en (${P.x}, ${P.y}).`),{choices:m.choices,mono:true})],
+      steps:[{m:`(${P.x}, ${P.y})`},L(`Right ${P.x}, up ${P.y}: point ${P.l}.`,`${P.x} a la derecha y ${P.y} hacia arriba: punto ${P.l}.`)]}}
+  return{type:'num',text:L(`${C.s.en} at a steady rate. The graph shows points A to D. How many ${C.y.en} does point ${P.l} show?`,`${C.s.es} a un ritmo constante. La gráfica muestra los puntos A a D. ¿${C.q} ${C.y.es} muestra el punto ${P.l}?`),
+    disp,ans:P.y,ansText:String(P.y),hint:L('Go straight across from the point to the y-axis (the vertical axis) and read the number.','Ve en línea recta desde el punto hasta el eje y (el eje vertical) y lee el número.'),
+    g:[N1(L(`What is the x-coordinate of point ${P.l}?`,`¿Cuál es la coordenada x del punto ${P.l}?`),P.x,L('Look straight down to the x-axis.','Mira hacia abajo hasta el eje x.')),
+      N1(L(`What is the y-coordinate of point ${P.l}?`,`¿Cuál es la coordenada y del punto ${P.l}?`),P.y,L('Look straight across to the y-axis.','Mira en línea recta hasta el eje y.'))],
+    steps:[L(`Point ${P.l} is at`,`El punto ${P.l} está en`),{m:`(${P.x}, ${P.y})`},L(`So it shows ${P.y} ${C.y.en}.`,`Así que muestra ${P.y} ${C.y.es}.`)]}};
+
+G['5.4H']=()=>{const k=pick(['vol','miss','per','cubes']);
+  if(k==='cubes'){const l=ri(2,5),w=ri(2,3),h=ri(2,4),V=l*w*h;
+    return{type:'num',text:L('The prism is made of unit cubes. What is its volume in cubic units?','El prisma está hecho de cubos de una unidad. ¿Cuál es su volumen en unidades cúbicas?'),disp:()=>cubesFig(l,w,h),ans:V,ansText:`${V} ${S.lang==='es'?'unidades cúbicas':'cubic units'}`,
+      hint:L('Find the number of cubes in the bottom layer (length × width), then multiply by the number of layers.','Halla cuántos cubos hay en la capa de abajo (largo × ancho) y multiplica por el número de capas.'),
+      g:[N1(L('How many cubes are in the bottom layer?','¿Cuántos cubos hay en la capa de abajo?'),l*w,L(`${l} cubes long and ${w} cubes deep.`,`${l} cubos de largo y ${w} de fondo.`)),N1(L('How many layers are there?','¿Cuántas capas hay?'),h,L('Count up the front.','Cuenta hacia arriba por el frente.')),N1(L('Volume = cubes in a layer × layers = ?','Volumen = cubos por capa × capas = ?'),V,L(`${l*w} × ${h}`,`${l*w} × ${h}`))],
+      steps:[M(`V = l × w × h = ${l} × ${w} × ${h} = ${V}`,`V = l × a × h = ${l} × ${w} × ${h} = ${V}`)]}}
+  if(k==='vol'||k==='miss'){const l=ri(3,12),w=ri(2,9),h=ri(2,10),V=l*w*h,B=l*w;
+    if(k==='vol')return{type:'num',text:L(`A box is shaped like a rectangular prism. It is ${l} in. long, ${w} in. wide and ${h} in. tall. What is its volume?`,`Una caja tiene forma de prisma rectangular. Mide ${l} pulg. de largo, ${w} pulg. de ancho y ${h} pulg. de alto. ¿Cuál es su volumen?`),
+      disp:()=>prismFig(l+' in.',w+' in.',h+' in.'),ans:V,ansText:`${V} ${S.lang==='es'?'pulg. cúbicas':'cubic inches'}`,
+      hint:L('V = l × w × h, or V = B × h where B is the area of the base.','V = l × a × h, o V = B × h, donde B es el área de la base.'),
+      g:[N1(L('Area of the base: l × w = ?','Área de la base: l × a = ?'),B,L(`${l} × ${w}`,`${l} × ${w}`)),N1(L('Volume: B × h = ?','Volumen: B × h = ?'),V,L(`${B} × ${h}`,`${B} × ${h}`))],
+      steps:[{m:`B = ${l} × ${w} = ${B}`},{m:`V = B × h = ${B} × ${h} = ${V} in³`}]};
+    return{type:'num',text:L(`A fish tank has a volume of ${V} cubic inches. Its base is ${l} in. by ${w} in. How tall is the tank?`,`Una pecera tiene un volumen de ${V} pulgadas cúbicas. Su base mide ${l} pulg. por ${w} pulg. ¿Qué altura tiene la pecera?`),
+      disp:()=>prismFig(l+' in.',w+' in.','h'),ans:h,ansText:`${h} in.`,
+      hint:L('V = B × h, so h = V ÷ B. First find the area of the base.','V = B × h, así que h = V ÷ B. Primero halla el área de la base.'),
+      g:[N1(L('Area of the base: B = l × w = ?','Área de la base: B = l × a = ?'),B,L(`${l} × ${w}`,`${l} × ${w}`)),N1(L(`h = V ÷ B = ${V} ÷ ${B} = ?`,`h = V ÷ B = ${V} ÷ ${B} = ?`),h,L(`What times ${B} is ${V}?`,`¿Qué número por ${B} da ${V}?`))],
+      steps:[{m:`B = ${l} × ${w} = ${B}`},{m:`h = ${V} ÷ ${B} = ${h} in.`}]}}
+  const l=ri(6,30),w=ri(3,l-1),P=2*(l+w);
+  return{type:'num',text:L(`A rectangular garden has a perimeter of ${P} feet. It is ${l} feet long. How wide is it?`,`Un jardín rectangular tiene un perímetro de ${P} pies. Mide ${l} pies de largo. ¿Qué ancho tiene?`),
+    disp:()=>shapeFig([[30,30],[250,30],[250,140],[30,140]],[l+' ft',null,null,'?'],{right:[[[30,140],[30,30],[250,30]]],aria:'rectangle'}),ans:w,ansText:`${w} ft`,
+    hint:L('Perimeter = length + width + length + width. Subtract the two lengths, then split what is left into 2 equal widths.','Perímetro = largo + ancho + largo + ancho. Resta los dos largos y divide lo que queda en 2 anchos iguales.'),
+    g:[N1(L(`Two lengths together: ${l} + ${l} = ?`,`Los dos largos juntos: ${l} + ${l} = ?`),2*l,L('Opposite sides of a rectangle are equal.','Los lados opuestos de un rectángulo son iguales.')),N1(L(`What is left for the two widths? ${P} − ${2*l} = ?`,`¿Cuánto queda para los dos anchos? ${P} − ${2*l} = ?`),2*w,L('Subtract.','Resta.')),N1(L(`One width = ${2*w} ÷ 2 = ?`,`Un ancho = ${2*w} ÷ 2 = ?`),w,L('Split it in half.','Divídelo a la mitad.'))],
+    steps:[{m:`${P} = 2 × ${l} + 2 × w`},{m:`${P} − ${2*l} = ${2*w}`},{m:`w = ${2*w} ÷ 2 = ${w} ft`}]}};
+
+const QD={sq:L('square','cuadrado'),re:L('rectangle','rectángulo'),rh:L('rhombus','rombo'),pa:L('parallelogram','paralelogramo'),qu:L('quadrilateral','cuadrilátero'),tr:L('trapezoid','trapecio')};
+const QPROP={sq:L('4 right angles, 4 equal sides, 2 pairs of parallel sides','4 ángulos rectos, 4 lados iguales, 2 pares de lados paralelos'),re:L('4 right angles, 2 pairs of parallel sides','4 ángulos rectos, 2 pares de lados paralelos'),
+ rh:L('4 equal sides, 2 pairs of parallel sides','4 lados iguales, 2 pares de lados paralelos'),pa:L('2 pairs of parallel sides','2 pares de lados paralelos'),qu:L('4 sides','4 lados')};
+const ISA=[['sq','re'],['sq','rh'],['sq','pa'],['re','pa'],['rh','pa'],['pa','qu'],['sq','qu'],['re','qu'],['rh','qu'],['tr','qu']];
+const NOT=[['re','sq'],['rh','sq'],['pa','re'],['pa','rh'],['qu','pa'],['re','rh'],['pa','sq'],['qu','re']];
+const every=(a,b)=>L(`Every ${a.en} is a ${b.en}.`,`Todo ${a.es} es un ${b.es}.`);
+G['5.5A']=()=>{const wantTrue=Math.random()<.6;const T=shuf(ISA),F=shuf(NOT);
+  const [ca,cb]=wantTrue?T[0]:F[0];const corr=every(QD[ca],QD[cb]);const others=(wantTrue?F:T).slice(0,3).map(([a,b])=>every(QD[a],QD[b]));
+  const m=mc(corr,others);const disp=()=>vTbl([S.lang==='es'?'Figura':'Figure',S.lang==='es'?'Siempre tiene':'Always has'],['sq','re','rh','pa'].map(k=>[tx(QD[k]),tx(QPROP[k])]));
+  const yn=YN();
+  return{type:'mc',text:wantTrue?L('Which statement is true?','¿Cuál enunciado es verdadero?'):L('Which statement is NOT true?','¿Cuál enunciado NO es verdadero?'),disp,choices:m.choices,ans:m.ans,ansText:tx(corr),
+    hint:L('"Every A is a B" is true only if every A has ALL the properties that a B must have.','"Todo A es un B" es verdadero solo si todo A tiene TODAS las propiedades que debe tener un B.'),
+    g:[S1(L(`A ${QD[cb].en} must have: ${cb==='qu'?QPROP.qu.en:QPROP[cb].en}. Does every ${QD[ca].en} have all of that?`,`Un ${QD[cb].es} debe tener: ${cb==='qu'?QPROP.qu.es:QPROP[cb].es}. ¿Todo ${QD[ca].es} tiene todo eso?`),wantTrue?0:1,
+        L('Compare the two rows of the table. A figure can have extra properties and still belong to the bigger group.','Compara las dos filas de la tabla. Una figura puede tener propiedades de más y aun así pertenecer al grupo más grande.'),{choices:yn}),
+      S1(wantTrue?L('Which statement is true?','¿Cuál enunciado es verdadero?'):L('Which statement is NOT true?','¿Cuál enunciado NO es verdadero?'),m.ans,L('Check each statement with the table.','Revisa cada enunciado con la tabla.'),{choices:m.choices})],
+    steps:[L(`${QD[cb].en[0].toUpperCase()+QD[cb].en.slice(1)}: ${cb==='qu'?QPROP.qu.en:QPROP[cb].en}.`,`${QD[cb].es[0].toUpperCase()+QD[cb].es.slice(1)}: ${cb==='qu'?QPROP.qu.es:QPROP[cb].es}.`),
+      L(wantTrue?`Every ${QD[ca].en} has these, so the statement is true.`:`Not every ${QD[ca].en} has these, so the statement is not true.`,wantTrue?`Todo ${QD[ca].es} tiene esto, así que el enunciado es verdadero.`:`No todo ${QD[ca].es} tiene esto, así que el enunciado no es verdadero.`),
+      L('Order from most general to most specific: quadrilateral → parallelogram → rectangle or rhombus → square.','Orden de lo más general a lo más específico: cuadrilátero → paralelogramo → rectángulo o rombo → cuadrado.')]}};
+
+G['5.4B']=()=>{const k=pick(['share','change','rows']);
+  if(k==='share'){let a,b,c,tot;do{a=ri(12,36);b=ri(12,30);tot=a*b;const ds=[3,4,5,6,8,9,12].filter(x=>tot%x===0);c=ds.length?pick(ds):0}while(!c);const per=tot/c;
+    return{type:'num',text:L(`A school buys ${a} boxes of pencils with ${b} pencils in each box. The pencils are shared equally among ${c} classrooms. How many pencils does each classroom get?`,`Una escuela compra ${a} cajas de lápices con ${b} lápices en cada caja. Los lápices se reparten en partes iguales entre ${c} salones. ¿Cuántos lápices recibe cada salón?`),ans:per,ansText:String(per),
+      hint:L('Step 1: multiply to find the total. Step 2: divide the total equally.','Paso 1: multiplica para hallar el total. Paso 2: divide el total en partes iguales.'),
+      g:[N1(L(`Total pencils: ${a} × ${b} = ?`,`Total de lápices: ${a} × ${b} = ?`),tot,L('Multiply the number of boxes by the pencils in each box.','Multiplica el número de cajas por los lápices de cada caja.')),N1(L(`Each classroom: ${tot} ÷ ${c} = ?`,`Cada salón: ${tot} ÷ ${c} = ?`),per,L('Divide.','Divide.'))],
+      steps:[{m:`${a} × ${b} = ${tot}`},{m:`${tot} ÷ ${c} = ${per}`}]}}
+  if(k==='change'){const n1=ri(2,6),p1=ri(4,19),n2=ri(2,5),p2=ri(3,15),cost=n1*p1+n2*p2,bill=cost<100?100:Math.ceil(cost/50)*50+50,ch=bill-cost;
+    return{type:'num',text:L(`Eva buys ${n1} shirts for $${p1} each and ${n2} hats for $${p2} each. She pays with $${bill}. How much change does she get?`,`Eva compra ${n1} camisetas a $${p1} cada una y ${n2} gorras a $${p2} cada una. Paga con $${bill}. ¿Cuánto cambio recibe?`),ans:ch,ansText:'$'+ch,
+      hint:L('Find the cost of each kind of item, add them, then subtract from what she paid.','Halla el costo de cada tipo de artículo, súmalos y réstalo de lo que pagó.'),
+      g:[N1(L(`Shirts: ${n1} × $${p1} = ?`,`Camisetas: ${n1} × $${p1} = ?`),n1*p1,L('Multiply.','Multiplica.')),N1(L(`Hats: ${n2} × $${p2} = ?`,`Gorras: ${n2} × $${p2} = ?`),n2*p2,L('Multiply.','Multiplica.')),N1(L('Total cost = ?','Costo total = ?'),cost,L('Add the two costs.','Suma los dos costos.')),N1(L(`Change: $${bill} − $${cost} = ?`,`Cambio: $${bill} − $${cost} = ?`),ch,L('Subtract.','Resta.'))],
+      steps:[{m:`${n1} × ${p1} + ${n2} × ${p2} = ${n1*p1} + ${n2*p2} = ${cost}`},{m:`${bill} − ${cost} = ${ch}`}]}}
+  const r=ri(12,28),s=ri(14,32),e=ri(15,90),T=r*s+e;
+  return{type:'num',text:L(`An auditorium has ${r} rows with ${s} seats in each row. For a concert, ${e} folding chairs are added. How many people can sit in all?`,`Un auditorio tiene ${r} filas con ${s} asientos en cada fila. Para un concierto se agregan ${e} sillas plegables. ¿Cuántas personas pueden sentarse en total?`),ans:T,ansText:String(T),
+    hint:L('Multiply to find the seats in the rows, then add the extra chairs.','Multiplica para hallar los asientos de las filas y luego suma las sillas extra.'),
+    g:[N1(L(`Seats in the rows: ${r} × ${s} = ?`,`Asientos en las filas: ${r} × ${s} = ?`),r*s,L('Multiply.','Multiplica.')),N1(L(`Add the folding chairs: ${r*s} + ${e} = ?`,`Suma las sillas plegables: ${r*s} + ${e} = ?`),T,L('Add.','Suma.'))],
+    steps:[{m:`${r} × ${s} = ${r*s}`},{m:`${r*s} + ${e} = ${T}`}]}};
+
+G['5.4F']=()=>{const t=ri(1,4);let ex,steps,g,ans;
+  if(t===1){const c=ri(1,6),d=ri(1,6),b=c+d+ri(1,9),a=ri(2,9),in1=c+d,in2=b-in1;ans=a*in2;ex=`${a} × [${b} − (${c} + ${d})]`;
+    g=[N1(L(`Start inside the parentheses: ${c} + ${d} = ?`,`Empieza dentro de los paréntesis: ${c} + ${d} = ?`),in1,L('Parentheses come first.','Los paréntesis van primero.')),N1(L(`Now the brackets: ${b} − ${in1} = ?`,`Ahora los corchetes: ${b} − ${in1} = ?`),in2,L('Brackets come next.','Luego van los corchetes.')),N1(L(`Finally: ${a} × ${in2} = ?`,`Por último: ${a} × ${in2} = ?`),ans,L('Multiply.','Multiplica.'))];
+    steps=[{m:ex},{m:`= ${a} × [${b} − ${in1}]`},{m:`= ${a} × ${in2}`},{m:`= ${ans}`}]}
+  else if(t===2){const a=ri(2,9),b=ri(2,9),c=ri(2,6),s=(a+b)*c,d=ri(1,s-1);ans=s-d;ex=`(${a} + ${b}) × ${c} − ${d}`;
+    g=[N1(L(`Parentheses first: ${a} + ${b} = ?`,`Primero los paréntesis: ${a} + ${b} = ?`),a+b,L('Add.','Suma.')),N1(L(`Multiply before subtracting: ${a+b} × ${c} = ?`,`Multiplica antes de restar: ${a+b} × ${c} = ?`),s,L('Multiplication comes before subtraction.','La multiplicación va antes de la resta.')),N1(L(`${s} − ${d} = ?`,`${s} − ${d} = ?`),ans,L('Subtract.','Resta.'))];
+    steps=[{m:ex},{m:`= ${a+b} × ${c} − ${d}`},{m:`= ${s} − ${d}`},{m:`= ${ans}`}]}
+  else if(t===3){const k=ri(2,9),b=ri(1,9),a=b+k,m=ri(2,9),e=k*m,c=ri(1,20);ans=m+c;ex=`${e} ÷ (${a} − ${b}) + ${c}`;
+    g=[N1(L(`Parentheses first: ${a} − ${b} = ?`,`Primero los paréntesis: ${a} − ${b} = ?`),k,L('Subtract.','Resta.')),N1(L(`Divide before adding: ${e} ÷ ${k} = ?`,`Divide antes de sumar: ${e} ÷ ${k} = ?`),m,L('Division comes before addition.','La división va antes de la suma.')),N1(L(`${m} + ${c} = ?`,`${m} + ${c} = ?`),ans,L('Add.','Suma.'))];
+    steps=[{m:ex},{m:`= ${e} ÷ ${k} + ${c}`},{m:`= ${m} + ${c}`},{m:`= ${ans}`}]}
+  else{const b=ri(2,6),c=ri(2,8),d=pick([2,3,4,5]),q=Math.ceil((b*c+1)/d)+ri(0,4),a=d*q-b*c;ans=q;ex=`[${a} + (${b} × ${c})] ÷ ${d}`;
+    g=[N1(L(`Parentheses first: ${b} × ${c} = ?`,`Primero los paréntesis: ${b} × ${c} = ?`),b*c,L('Multiply.','Multiplica.')),N1(L(`Brackets: ${a} + ${b*c} = ?`,`Corchetes: ${a} + ${b*c} = ?`),a+b*c,L('Add.','Suma.')),N1(L(`${a+b*c} ÷ ${d} = ?`,`${a+b*c} ÷ ${d} = ?`),q,L('Divide.','Divide.'))];
+    steps=[{m:ex},{m:`= [${a} + ${b*c}] ÷ ${d}`},{m:`= ${a+b*c} ÷ ${d}`},{m:`= ${q}`}]}
+  return{type:'num',text:L(`Simplify: ${ex}`,`Simplifica: ${ex}`),ans,ansText:String(ans),
+    hint:L('Work inside parentheses ( ) first, then brackets [ ]. Then multiply or divide from left to right, then add or subtract from left to right.','Resuelve primero dentro de los paréntesis ( ), luego los corchetes [ ]. Después multiplica o divide de izquierda a derecha, y al final suma o resta de izquierda a derecha.'),g,steps}};
+
+G['5.9C']=()=>{const k=pick(['freq','dot','stem','bar']);
+  if(k==='freq'){const cats=shuf([L('Soccer','Fútbol'),L('Basketball','Básquetbol'),L('Swimming','Natación'),L('Track','Atletismo'),L('Tennis','Tenis')]).slice(0,4),v=shuf(Array.from({length:23},(_,i)=>i+6)).slice(0,4);
+    const [i,j]=shuf([0,1,2,3]).slice(0,2);const two=Math.random()<.5;
+    {const hi=v[i]>=v[j]?i:j,lo=hi===i?j:i;const tot=v.reduce((a,b)=>a+b,0);
+      if(two){return{type:'num',text:L(`The table shows students' favorite sports. How many students did NOT choose ${cats[hi].en}?`,`La tabla muestra los deportes favoritos de los estudiantes. ¿Cuántos estudiantes NO eligieron ${cats[hi].es}?`),
+        disp:()=>vTbl([S.lang==='es'?'Deporte':'Sport',S.lang==='es'?'Estudiantes':'Students'],cats.map((c,x)=>[tx(c),v[x]])),ans:tot-v[hi],ansText:String(tot-v[hi]),
+        hint:L('Step 1: find the total number of students. Step 2: subtract the students who chose that sport.','Paso 1: halla el total de estudiantes. Paso 2: resta los que eligieron ese deporte.'),
+        g:[N1(L('How many students are there in all?','¿Cuántos estudiantes hay en total?'),tot,L('Add all four numbers.','Suma los cuatro números.')),N1(L(`${tot} − ${v[hi]} = ?`,`${tot} − ${v[hi]} = ?`),tot-v[hi],L('Subtract.','Resta.'))],
+        steps:[{m:`${v.join(' + ')} = ${tot}`},{m:`${tot} − ${v[hi]} = ${tot-v[hi]}`}]}}
+      return{type:'num',text:L(`The table shows students' favorite sports. How many more students chose ${cats[hi].en} than ${cats[lo].en}?`,`La tabla muestra los deportes favoritos de los estudiantes. ¿Cuántos estudiantes más eligieron ${cats[hi].es} que ${cats[lo].es}?`),
+        disp:()=>vTbl([S.lang==='es'?'Deporte':'Sport',S.lang==='es'?'Estudiantes':'Students'],cats.map((c,x)=>[tx(c),v[x]])),ans:v[hi]-v[lo],ansText:String(v[hi]-v[lo]),
+        hint:L('"How many more" means find the difference: subtract.','"Cuántos más" significa hallar la diferencia: resta.'),
+        g:[N1(L(`How many chose ${cats[hi].en}?`,`¿Cuántos eligieron ${cats[hi].es}?`),v[hi],L('Read the table.','Lee la tabla.')),N1(L(`How many chose ${cats[lo].en}?`,`¿Cuántos eligieron ${cats[lo].es}?`),v[lo],L('Read the table.','Lee la tabla.')),N1(L(`${v[hi]} − ${v[lo]} = ?`,`${v[hi]} − ${v[lo]} = ?`),v[hi]-v[lo],L('Subtract.','Resta.'))],
+        steps:[{m:`${v[hi]} − ${v[lo]} = ${v[hi]-v[lo]}`}]}}}
+  if(k==='dot'){const vals=Array.from({length:ri(12,18)},()=>ri(0,6)),t=ri(2,4),more=vals.filter(x=>x>t).length;
+    return{type:'num',text:L(`The dot plot shows how many books each student read in a month. How many students read more than ${t} books?`,`La gráfica de puntos muestra cuántos libros leyó cada estudiante en un mes. ¿Cuántos estudiantes leyeron más de ${t} libros?`),
+      disp:()=>dotPlotG(vals,0,6,S.lang==='es'?'Libros leídos':'Books read'),ans:more,ansText:String(more),
+      hint:L(`"More than ${t}" does not include ${t}. Count the dots above ${t+1}, ${t+2} and so on.`,`"Más de ${t}" no incluye el ${t}. Cuenta los puntos sobre ${t+1}, ${t+2} y así sucesivamente.`),
+      g:[S1(L(`Which numbers are "more than ${t}"?`,`¿Cuáles números son "más de ${t}"?`),0,L(`Start at ${t+1}.`,`Empieza en ${t+1}.`),{choices:[`${t+1}–6`,`${t}–6`,`0–${t}`],mono:true}),
+        N1(L('How many dots are over those numbers?','¿Cuántos puntos hay sobre esos números?'),more,L('Count every dot in those columns.','Cuenta todos los puntos de esas columnas.'))],
+      steps:[...Array.from({length:6-t},(_,i)=>t+1+i).map(n=>({m:`${n}: ${vals.filter(x=>x===n).length}`})),L(`Total: ${more} students`,`Total: ${more} estudiantes`)]}}
+  if(k==='stem'){const st=ri(2,5);let vals=Array.from({length:ri(9,12)},()=>ri(st*10,(st+2)*10+9)).sort((a,b)=>a-b);const mx=vals[vals.length-1],mn=vals[0];
+    const stems=[...new Set(vals.map(v=>Math.floor(v/10)))];const tb=`<table class="tb"><tr><th>${S.lang==='es'?'Tallo':'Stem'}</th><th>${S.lang==='es'?'Hojas':'Leaf'}</th></tr>${[st,st+1,st+2].map(s=>`<tr><td>${s}</td><td style="text-align:left">${vals.filter(v=>Math.floor(v/10)===s).map(v=>v%10).join(' ')}</td></tr>`).join('')}</table><p class="keyline">${S.lang==='es'?'Clave':'Key'}: ${st} | 4 = ${st}4</p>`;
+    return{type:'num',text:L('The stem-and-leaf plot shows the heights of plants in centimeters. What is the difference between the tallest and the shortest plant?','El diagrama de tallo y hojas muestra la altura de unas plantas en centímetros. ¿Cuál es la diferencia entre la planta más alta y la más baja?'),
+      disp:()=>tb,ans:mx-mn,ansText:`${mx-mn} cm`,hint:L('The tallest plant is the last leaf on the last stem. The shortest is the first leaf on the first stem. Subtract.','La planta más alta es la última hoja del último tallo. La más baja es la primera hoja del primer tallo. Resta.'),
+      g:[N1(L('What is the tallest height?','¿Cuál es la altura mayor?'),mx,L('Look at the bottom row.','Mira la última fila.')),N1(L('What is the shortest height?','¿Cuál es la altura menor?'),mn,L('Look at the top row.','Mira la primera fila.')),N1(L(`${mx} − ${mn} = ?`,`${mx} − ${mn} = ?`),mx-mn,L('Subtract.','Resta.'))],
+      steps:[{m:`${mx} − ${mn} = ${mx-mn}`}]}}
+  const cats=[L('Mon','lun'),L('Tue','mar'),L('Wed','mié'),L('Thu','jue')],v=cats.map(()=>ri(2,12)*5),tot=v.reduce((a,b)=>a+b,0);const goal=Math.ceil((tot+ri(5,40))/5)*5;
+  return{type:'num',text:L(`The bar graph shows the cans a class collected each day. Their goal is ${goal} cans. How many more cans do they need?`,`La gráfica de barras muestra las latas que reunió un grupo cada día. Su meta es ${goal} latas. ¿Cuántas latas más necesitan?`),
+    disp:()=>barGraph(cats.map(tx),v,10,S.lang==='es'?'Latas reunidas':'Cans collected'),ans:goal-tot,ansText:String(goal-tot),
+    hint:L('Add the bars to find how many they have, then subtract from the goal.','Suma las barras para saber cuántas tienen y luego réstalo de la meta.'),
+    g:[N1(L('How many cans have they collected so far?','¿Cuántas latas han reunido hasta ahora?'),tot,L(`Read each bar: ${v.join(', ')}.`,`Lee cada barra: ${v.join(', ')}.`)),N1(L(`${goal} − ${tot} = ?`,`${goal} − ${tot} = ?`),goal-tot,L('Subtract.','Resta.'))],
+    steps:[{m:`${v.join(' + ')} = ${tot}`},{m:`${goal} − ${tot} = ${goal-tot}`}]}};
+
+/* ---------- curriculum ---------- */
+const CATS=[
+ {id:'dec',items:'12–13',n:L('Decimals','Decimales'),sk:['5.2B','5.3E','5.3G']},
+ {id:'geo',items:'5–7',n:L('Geometry & measurement','Geometría y medición'),sk:['5.4H','5.5A']},
+ {id:'graph',items:'5–6',n:L('Graphing on the coordinate plane','Gráficas en el plano cartesiano'),sk:['5.4C','5.8C']},
+ {id:'frac',items:'3–5',n:L('Fractions','Fracciones'),sk:['5.3K','5.3L','5.3I']},
+ {id:'whole',items:'2–5',n:L('Whole number operations','Operaciones con números enteros'),sk:['5.4B','5.4F']},
+ {id:'data',items:'2–3',n:L('Data analysis','Análisis de datos'),sk:['5.9C']}];
+const NAMES={'5.2B':L('Compare & order decimals','Comparar y ordenar decimales'),'5.3E':L('Multiply decimals','Multiplicar decimales'),'5.3G':L('Divide decimals','Dividir decimales'),
+ '5.4H':L('Perimeter, area & volume','Perímetro, área y volumen'),'5.5A':L('Classify 2-D figures','Clasificar figuras 2D'),'5.4C':L('Patterns: y = ax and y = x + a','Patrones: y = ax y y = x + a'),
+ '5.8C':L('Graph ordered pairs','Graficar pares ordenados'),'5.3K':L('Add & subtract fractions and decimals','Sumar y restar fracciones y decimales'),'5.3L':L('Divide with unit fractions','Dividir con fracciones unitarias'),
+ '5.3I':L('Whole number × fraction','Número entero × fracción'),'5.4B':L('Multi-step word problems','Problemas de varios pasos'),'5.4F':L('Order of operations','Orden de las operaciones'),'5.9C':L('Solve problems with data','Resolver problemas con datos')};
+
+/* ---------- lessons ---------- */
+const M=(en,es)=>({m:es?{en,es}:en});
+const LES={
+'5.2B':{idea:[L('To compare decimals, line up the decimal points. Add zeros at the end so every number has the same number of decimal places. Zeros at the end do not change the value.','Para comparar decimales, alinea los puntos decimales. Agrega ceros al final para que todos tengan la misma cantidad de lugares decimales. Los ceros al final no cambian el valor.'),
+  M('4.3   → 4.300\n4.307 → 4.307\n4.073 → 4.073','4.3   → 4.300\n4.307 → 4.307\n4.073 → 4.073'),
+  L('Compare from left to right: ones, then tenths, then hundredths, then thousandths. The first place where the digits differ decides.','Compara de izquierda a derecha: unidades, luego décimas, centésimas y milésimas. El primer lugar donde los dígitos son diferentes decide.'),M('4.073 < 4.300 < 4.307')],
+  vocab:[['tenths','décimas'],['hundredths','centésimas'],['thousandths','milésimas'],['greater than','mayor que']],
+  watch:L('More digits does not mean bigger. 4.3 is greater than 4.073 because 3 tenths is more than 0 tenths.','Más dígitos no significa más grande. 4.3 es mayor que 4.073 porque 3 décimas es más que 0 décimas.')},
+'5.3E':{idea:[L('Multiply decimals as if they were whole numbers. Then count the decimal places in both factors. The product has that many decimal places.','Multiplica los decimales como si fueran números enteros. Luego cuenta los lugares decimales de los dos factores. El producto tiene esa misma cantidad de lugares decimales.'),
+  M('2.4 × 1.3\n24 × 13 = 312\n1 + 1 = 2 decimal places → 3.12','2.4 × 1.3\n24 × 13 = 312\n1 + 1 = 2 lugares decimales → 3.12'),
+  L('Estimate to check: 2.4 × 1.3 is about 2 × 1 = 2, so 3.12 is reasonable and 31.2 is not.','Estima para comprobar: 2.4 × 1.3 es aproximadamente 2 × 1 = 2, así que 3.12 es razonable y 31.2 no.')],
+  vocab:[['product','producto'],['factor','factor'],['decimal point','punto decimal'],['estimate','estimar']],
+  watch:L('Do not line up the decimal points when you multiply. Count all the decimal places in both factors instead.','Al multiplicar no alinees los puntos decimales. En lugar de eso, cuenta todos los lugares decimales de los dos factores.')},
+'5.3G':{idea:[L('Dividing a decimal by a whole number: divide as usual and put the decimal point in the quotient straight above the decimal point in the dividend.','Para dividir un decimal entre un número entero: divide como siempre y coloca el punto decimal del cociente justo arriba del punto decimal del dividendo.'),
+  M('45.6 ÷ 12 = 3.8   (12 × 3.8 = 45.6)'),
+  L('Dividing by a decimal: multiply the divisor and the dividend by 10 (or 100) until the divisor is a whole number. The quotient does not change.','Para dividir entre un decimal: multiplica el divisor y el dividendo por 10 (o 100) hasta que el divisor sea un número entero. El cociente no cambia.'),
+  M('7.2 ÷ 0.4 = 72 ÷ 4 = 18')],
+  vocab:[['quotient','cociente'],['dividend','dividendo'],['divisor','divisor'],['remainder','residuo']],
+  watch:L('Estimate first. If your answer is 10 times too big or too small, the decimal point is in the wrong place.','Primero estima. Si tu respuesta es 10 veces más grande o más pequeña, el punto decimal está en el lugar equivocado.')},
+'5.3K':{idea:[L('Fractions can be added or subtracted only when they have the same denominator. Find a common denominator, rewrite each fraction, then add or subtract the numerators.','Las fracciones solo se pueden sumar o restar cuando tienen el mismo denominador. Busca un denominador común, reescribe cada fracción y luego suma o resta los numeradores.'),
+  M('2/3 + 1/4\n= 8/12 + 3/12\n= 11/12'),
+  L('For decimals, line up the decimal points and add zeros so both numbers have the same number of places.','Con decimales, alinea los puntos decimales y agrega ceros para que los dos números tengan la misma cantidad de lugares.'),
+  L('With mixed numbers, you can change them to improper fractions first: 3 1/2 = 7/2.','Con números mixtos, puedes convertirlos primero en fracciones impropias: 3 1/2 = 7/2.')],
+  vocab:[['common denominator','denominador común'],['numerator','numerador'],['mixed number','número mixto'],['equivalent fraction','fracción equivalente']],
+  watch:L('Never add the denominators. 1/2 + 1/4 is not 2/6; it is 2/4 + 1/4 = 3/4.','Nunca sumes los denominadores. 1/2 + 1/4 no es 2/6; es 2/4 + 1/4 = 3/4.')},
+'5.3L':{idea:[L('Whole number ÷ unit fraction asks: how many of these small parts fit? Each whole holds d parts of size 1/d.','Número entero ÷ fracción unitaria pregunta: ¿cuántas de estas partes pequeñas caben? Cada entero tiene d partes de tamaño 1/d.'),
+  M('3 ÷ 1/4 = 12   (3 wholes × 4 fourths each)','3 ÷ 1/4 = 12   (3 enteros × 4 cuartos cada uno)'),
+  L('Unit fraction ÷ whole number splits the small part into equal pieces, so each piece is even smaller.','Fracción unitaria ÷ número entero divide la parte pequeña en partes iguales, así que cada parte es aún más pequeña.'),
+  M('1/3 ÷ 4 = 1/12   (check: 4 × 1/12 = 4/12 = 1/3)','1/3 ÷ 4 = 1/12   (comprueba: 4 × 1/12 = 4/12 = 1/3)')],
+  vocab:[['unit fraction','fracción unitaria'],['quotient','cociente'],['equal parts','partes iguales'],['whole','entero']],
+  watch:L('Dividing by 1/4 makes the answer BIGGER (more pieces). Dividing 1/4 by a whole number makes it SMALLER.','Dividir entre 1/4 hace la respuesta MÁS GRANDE (más partes). Dividir 1/4 entre un número entero la hace MÁS PEQUEÑA.')},
+'5.3I':{idea:[L('Multiplying a whole number by a fraction means equal groups of that fraction.','Multiplicar un número entero por una fracción significa grupos iguales de esa fracción.'),
+  M('4 × 2/3 = 2/3 + 2/3 + 2/3 + 2/3 = 8/3'),
+  L('Shortcut: multiply the whole number by the numerator and keep the denominator. Then change an improper fraction to a mixed number.','Atajo: multiplica el número entero por el numerador y deja el denominador. Luego cambia la fracción impropia a número mixto.'),
+  M('8/3 = 2 2/3   (8 ÷ 3 = 2 R 2)','8/3 = 2 2/3   (8 ÷ 3 = 2 residuo 2)')],
+  vocab:[['numerator','numerador'],['denominator','denominador'],['improper fraction','fracción impropia'],['mixed number','número mixto']],
+  watch:L('Do not multiply the denominator by the whole number. 4 × 2/3 is 8/3, not 8/12.','No multipliques el denominador por el número entero. 4 × 2/3 es 8/3, no 8/12.')},
+'5.4C':{idea:[L('A rule tells how to get y from x. In y = ax, multiply x by a. In y = x + a, add a to x.','Una regla dice cómo obtener y a partir de x. En y = ax, multiplica x por a. En y = x + a, suma a a x.'),
+  M('y = 3x:      x 1  2  3  4  →  y 3  6  9 12\ny = x + 3:  x 1  2  3  4  →  y 4  5  6  7'),
+  L('Each (x, y) pair can be graphed as a point. Points from y = ax line up through (0, 0). Points from y = x + a line up and go up by 1 each time x goes up by 1.','Cada par (x, y) se puede graficar como un punto. Los puntos de y = ax forman una línea que pasa por (0, 0). Los de y = x + a suben 1 cada vez que x sube 1.')],
+  vocab:[['rule','regla'],['pattern','patrón'],['ordered pair','par ordenado'],['input / output','entrada / salida']],
+  watch:L('Test the rule on more than one pair. When x = 1, y = 3x and y = x + 2 both give 3, but only one works when x = 2.','Prueba la regla con más de un par. Cuando x = 1, y = 3x y y = x + 2 dan 3, pero solo una funciona cuando x = 2.')},
+'5.8C':{idea:[L('An ordered pair (x, y) gives a location on the coordinate plane. Start at the origin (0, 0).','Un par ordenado (x, y) indica una ubicación en el plano cartesiano. Empieza en el origen (0, 0).'),
+  M('(4, 12): move right 4, then up 12','(4, 12): avanza 4 a la derecha y luego sube 12'),
+  L('The x-coordinate always comes first and tells how far to move across. The y-coordinate tells how far to move up.','La coordenada x siempre va primero e indica cuánto moverte hacia la derecha. La coordenada y indica cuánto subir.'),
+  L('In a word problem, read the axis labels to know what x and y mean, such as hours and miles.','En un problema, lee los nombres de los ejes para saber qué significan x y y, como horas y millas.')],
+  vocab:[['ordered pair','par ordenado'],['x-axis','eje x'],['y-axis','eje y'],['origin','origen']],
+  watch:L('Do not switch the order. (2, 6) and (6, 2) are different points.','No cambies el orden. (2, 6) y (6, 2) son puntos diferentes.')},
+'5.4H':{idea:[L('Perimeter is the distance around a figure. Area is the number of square units that cover it. Volume is the number of cubic units that fill it.','El perímetro es la distancia alrededor de una figura. El área es el número de unidades cuadradas que la cubren. El volumen es el número de unidades cúbicas que la llenan.'),
+  M('P = 2l + 2w     A = l × w     V = l × w × h = B × h','P = 2l + 2a     A = l × a     V = l × a × h = B × h'),
+  L('B is the area of the base. To find a missing side, work backward: for volume, h = V ÷ B.','B es el área de la base. Para hallar un lado que falta, trabaja al revés: para el volumen, h = V ÷ B.')],
+  vocab:[['perimeter','perímetro'],['area','área'],['volume','volumen'],['cubic units','unidades cúbicas']],
+  watch:L('Use the right units: perimeter in units, area in square units, volume in cubic units.','Usa las unidades correctas: el perímetro en unidades, el área en unidades cuadradas y el volumen en unidades cúbicas.')},
+'5.5A':{idea:[L('Figures belong to groups inside bigger groups. A figure belongs to a group if it has every property of that group, even if it has extra properties.','Las figuras pertenecen a grupos dentro de grupos más grandes. Una figura pertenece a un grupo si tiene todas las propiedades de ese grupo, aunque tenga propiedades de más.'),
+  M('quadrilateral → parallelogram → rectangle or rhombus → square','cuadrilátero → paralelogramo → rectángulo o rombo → cuadrado'),
+  L('A square has 4 right angles, so it is a rectangle. It also has 4 equal sides, so it is a rhombus. But a rectangle does not always have 4 equal sides, so not every rectangle is a square.','Un cuadrado tiene 4 ángulos rectos, así que es un rectángulo. También tiene 4 lados iguales, así que es un rombo. Pero un rectángulo no siempre tiene 4 lados iguales, así que no todo rectángulo es un cuadrado.')],
+  vocab:[['parallel','paralelo'],['right angle','ángulo recto'],['rhombus','rombo'],['quadrilateral','cuadrilátero']],
+  watch:L('Read "every" carefully. "Every square is a rectangle" is true, but "every rectangle is a square" is false.','Lee "todo" con cuidado. "Todo cuadrado es un rectángulo" es verdadero, pero "todo rectángulo es un cuadrado" es falso.')},
+'5.4B':{idea:[L('Multi-step problems need more than one operation. Plan before you calculate: what do I need to find first?','Los problemas de varios pasos necesitan más de una operación. Planea antes de calcular: ¿qué necesito hallar primero?'),
+  M('12 boxes × 24 pencils = 288\n288 ÷ 6 classes = 48 each','12 cajas × 24 lápices = 288\n288 ÷ 6 salones = 48 cada uno'),
+  L('Write down the answer to each step and label it, so you use the right number in the next step.','Escribe y ponle nombre a la respuesta de cada paso, para usar el número correcto en el siguiente paso.'),
+  L('Check: does the answer make sense? Each class should get fewer pencils than the total.','Comprueba: ¿tiene sentido la respuesta? Cada salón debe recibir menos lápices que el total.')],
+  vocab:[['total','total'],['equally','en partes iguales'],['change (money)','cambio'],['in all','en total']],
+  watch:L('Answer the question that was asked. If it asks for change, the total cost is only a step, not the answer.','Responde la pregunta que se hizo. Si pregunta por el cambio, el costo total es solo un paso, no la respuesta.')},
+'5.4F':{idea:[L('Order of operations tells which part of an expression to do first, so everyone gets the same answer.','El orden de las operaciones indica qué parte de una expresión se resuelve primero, para que todos obtengan la misma respuesta.'),
+  M('1. ( ) parentheses, then [ ] brackets\n2. × and ÷, left to right\n3. + and −, left to right','1. ( ) paréntesis, luego [ ] corchetes\n2. × y ÷, de izquierda a derecha\n3. + y −, de izquierda a derecha'),
+  M('3 × [10 − (2 + 4)] = 3 × [10 − 6] = 3 × 4 = 12')],
+  vocab:[['expression','expresión'],['parentheses','paréntesis'],['brackets','corchetes'],['simplify','simplificar']],
+  watch:L('Do not just go from left to right. In 20 − 3 × 4, multiply first: 20 − 12 = 8.','No vayas solo de izquierda a derecha. En 20 − 3 × 4, primero multiplica: 20 − 12 = 8.')},
+'5.9C':{idea:[L('Data can be shown in a frequency table, dot plot, bar graph, stem-and-leaf plot or scatterplot. First read the title and labels so you know what the numbers mean.','Los datos se pueden mostrar en una tabla de frecuencia, gráfica de puntos, gráfica de barras, diagrama de tallo y hojas o diagrama de dispersión. Primero lee el título y los nombres para saber qué significan los números.'),
+  L('Then decide the steps. "How many more" means subtract. "In all" means add. Some questions need two steps.','Luego decide los pasos. "Cuántos más" significa restar. "En total" significa sumar. Algunas preguntas necesitan dos pasos.'),
+  M('Stem | Leaf\n  3  | 2 5 8   → 32, 35, 38','Tallo | Hojas\n  3   | 2 5 8   → 32, 35, 38')],
+  vocab:[['frequency table','tabla de frecuencia'],['dot plot','gráfica de puntos'],['stem-and-leaf plot','diagrama de tallo y hojas'],['data','datos']],
+  watch:L('"More than 3" does not include 3. "At least 3" does include 3.','"Más de 3" no incluye el 3. "Por lo menos 3" sí incluye el 3.')}};
+/* ---------- Listen (read aloud) — on for K–2. Uses the browser's own voices; nothing is sent anywhere. ---------- */
+const CAN_SPEAK=!!GR.listen&&typeof window!=='undefined'&&'speechSynthesis' in window&&typeof SpeechSynthesisUtterance!=='undefined';
+const SAY_WORDS={en:[[/×/g,' times '],[/÷/g,' divided by '],[/−/g,' minus '],[/\+/g,' plus '],[/=/g,' equals '],[/</g,' is less than '],[/>/g,' is greater than '],[/¢/g,' cents'],[/_{2,}|□/g,' blank '],[/\?(?=\s|$)/g,'?']],
+ es:[[/×/g,' por '],[/÷/g,' entre '],[/−/g,' menos '],[/\+/g,' más '],[/=/g,' es igual a '],[/</g,' es menor que '],[/>/g,' es mayor que '],[/¢/g,' centavos'],[/_{2,}|□/g,' espacio en blanco '],[/\?(?=\s|$)/g,'?']]};
+function sayQ(q){let s=tx(q.text);
+  if(q.type==='mc'&&q.choices){const ch=q.choices.map(c=>tx(c));s+=S.lang==='es'?` Las opciones son: ${ch.join('; ')}.`:` The choices are: ${ch.join('; ')}.`}
+  return s}
+function sayBtn(text){if(!CAN_SPEAK||!text)return'';const lab=S.lang==='es'?'Escuchar':'Listen';
+  return`<button class="listen" type="button" data-say="${esc(text)}" aria-label="${lab}"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6h3l4-3v10L5 10H2z" fill="currentColor"/><path d="M11 5.5a3.5 3.5 0 0 1 0 5M12.8 3.5a6 6 0 0 1 0 9" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg><span>${lab}</span></button>`}
+let sayVoices=[];function loadVoices(){try{sayVoices=speechSynthesis.getVoices()||[]}catch(e){}}
+if(CAN_SPEAK){loadVoices();try{speechSynthesis.addEventListener('voiceschanged',loadVoices)}catch(e){}}
+function stopSpeak(){if(CAN_SPEAK){try{speechSynthesis.cancel()}catch(e){}}document.querySelectorAll('.listen.on').forEach(b=>b.classList.remove('on'))}
+function speak(text,btn){if(!CAN_SPEAK)return;const was=btn&&btn.classList.contains('on');stopSpeak();if(was)return;
+  let s=text;for(const[re,w]of SAY_WORDS[S.lang])s=s.replace(re,w);s=s.replace(/\s+/g,' ').trim();
+  const u=new SpeechSynthesisUtterance(s);u.lang=S.lang==='es'?'es-MX':'en-US';u.rate=.9;
+  const pref=S.lang==='es'?['es-MX','es-US','es']:['en-US','en'];
+  for(const p of pref){const v=sayVoices.find(v=>v.lang&&v.lang.replace('_','-').startsWith(p));if(v){u.voice=v;break}}
+  if(btn){btn.classList.add('on');u.onend=u.onerror=()=>btn.classList.remove('on')}
+  try{speechSynthesis.speak(u)}catch(e){}}
+
+const ORDER=CATS.flatMap(c=>c.sk);const catOf=id=>CATS.find(c=>c.sk.includes(id));
+
+const U={sub:L('STAAR readiness standards · learn, practice together, then on your own','Estándares de preparación STAAR · aprende, practica con ayuda y luego por tu cuenta'),
+ check:L('Quick check','Diagnóstico rápido'),reset:L('Reset progress','Borrar progreso'),resetSure:L('Tap again to erase','Toca otra vez para borrar'),
+ map:L('Skill map','Mapa de habilidades'),mapNote:GR.mapNote,
+ items:L('items','preguntas'),new:L('Not started','Sin empezar'),working:L('Practicing','Practicando'),gap:L('Gap','Brecha'),ok:L('Looks solid','Se ve bien'),mastered:L('Mastered','Dominado'),
+ nextUp:L('Next up','Siguiente'),submit:L('Check answer','Revisar respuesta'),hint:L('Show hint','Ver pista'),next:L('Next question','Siguiente pregunta'),
+ correct:L('Correct.','¡Correcto!'),wrong:L('Not yet. The answer is','Todavía no. La respuesta es'),steps:L('Worked solution','Solución paso a paso'),
+ streak:L('in a row · 3 = mastered','seguidas · 3 = dominado'),numHelp:GR.numHelp||L('Fractions like 3/4 and decimals like 2.5 work.','Puedes escribir fracciones como 3/4 y decimales como 2.5.'),
+ bad:GR.bad||L('Enter a number, for example 12, 2.5 or 3/4.','Escribe un número, por ejemplo 12, 2.5 o 3/4.'),
+ welT:L('Find the gaps first','Primero encuentra las brechas'),welB:L('The quick check asks one question per readiness standard (13 total) and builds a practice order from the results.','El diagnóstico rápido hace una pregunta por cada estándar de preparación (13 en total) y arma un orden de práctica con los resultados.'),
+ start:L('Start quick check','Empezar diagnóstico'),qOf:(i,n)=>L(`Quick check · ${i} of ${n}`,`Diagnóstico · ${i} de ${n}`),exit:L('Exit','Salir'),
+ sumT:L('Quick check results','Resultados del diagnóstico'),sumB:(ok,n)=>L(`${ok} of ${n} correct. Practice the gaps in this order, starting with the categories that carry the most STAAR questions.`,`${ok} de ${n} correctas. Practica las brechas en este orden, empezando por las categorías con más preguntas de STAAR.`),
+ noGaps:L('No gaps found. Keep practicing each skill until it reaches mastery.','No se encontraron brechas. Sigue practicando cada habilidad hasta dominarla.'),
+ practice:L('Start practicing','Empezar a practicar'),masteredNow:L('Mastered: three correct in a row.','Dominado: tres correctas seguidas.'),goNext:L('Go to next skill','Ir a la siguiente habilidad'),
+ foot:GR.foot};
+if(GR.u)Object.assign(U,GR.u);
+
+Object.assign(U,{learn:L('Learn','Aprende'),guided:L('Guided practice','Práctica guiada'),own:L('On my own','Por mi cuenta'),
+ words:L('Key words','Palabras clave'),watch:L('Watch out','Cuidado'),example:L('Worked example','Ejemplo resuelto'),
+ showStep:L('Show next step','Ver siguiente paso'),answerIs:L('Answer:','Respuesta:'),tryTogether:L('Try one together','Hagamos uno juntos'),another:L('Another example','Otro ejemplo'),
+ stepOf:(i,n)=>L(`Step ${i} of ${n}`,`Paso ${i} de ${n}`),check1:L('Check step','Revisar paso'),stepHint:L('Hint:','Pista:'),
+ shown:L('Here is this step. Read it, then continue.','Aquí está este paso. Léelo y luego continúa.'),cont:L('Continue','Continuar'),
+ solved:L('Solved together!','¡Lo resolvimos juntos!'),solvedB:(n,h)=>L(`${n} steps, ${h} with help.`,`${n} pasos, ${h} con ayuda.`),
+ readyOwn:L('Nice work with no help. You are ready to try one on your own.','Buen trabajo sin ayuda. Ya puedes intentar uno por tu cuenta.'),
+ oneMore:L('Try one more guided problem before working on your own.','Haz otro problema guiado antes de trabajar por tu cuenta.'),
+ anotherG:L('Another guided problem','Otro problema guiado'),goOwn:L('Try one on my own','Intentar uno por mi cuenta'),
+ walk:L('Walk me through a similar one','Guíame con uno parecido'),review:L('Review the lesson','Repasar la lección'),
+ stage:L('How to study each skill: read the lesson, solve one or two together, then practice on your own.','Cómo estudiar cada habilidad: lee la lección, resuelve uno o dos juntos y luego practica por tu cuenta.')});
+
+/* ---------- state ---------- */
+const prog=id=>S.p[id]||(S.p[id]={a:0,c:0,s:0,m:false,chk:null});
+function status(id){const p=S.p[id];if(!p)return'new';if(p.m)return'mastered';if(p.chk===false||(p.a>=3&&p.c/p.a<.6))return'gap';if(p.a>0)return'working';if(p.chk===true)return'ok';return'new'}
+function nextUp(exclude){for(const want of['gap','working','new','ok'])for(const id of ORDER)if(id!==exclude&&status(id)===want)return id;return null}
+let mode={t:'study'};let cur=null;let resetArm=null;
+function setView(view){cur.view=view;cur.err=false;
+  if(view==='learn'){cur.ex=G[cur.id]();cur.exStep=1}
+  else if(view==='guided'){cur.gq=G[cur.id]();cur.gi=0;cur.gt=0;cur.gshow=false;cur.gval='';cur.gpick=null;cur.glog=[]}
+  else{cur.q=G[cur.id]();cur.done=false;cur.pick=null;cur.hint=false;cur.res=null;cur.val='';cur.justMastered=false}}
+function openSkill(id,view){cur={id};if(!view){const st=status(id);view=(st==='new'||st==='gap')?'learn':'practice'}setView(view)}
+
+/* ---------- render ---------- */
+const $=s=>document.querySelector(s);
+function renderChrome(){document.documentElement.lang=S.lang;$('#home-txt').textContent=S.lang==='es'?'Todos los grados':'All grades';$('#ttl-lv').textContent=S.lang==='es'?TTL_ES:TTL_EN;$('#sub').textContent=tx(U.sub);
+  $('#lang-en').setAttribute('aria-pressed',S.lang==='en');$('#lang-es').setAttribute('aria-pressed',S.lang==='es');
+  $('#btn-check').textContent=tx(U.check);$('#btn-reset').textContent=tx(resetArm?U.resetSure:U.reset);$('#btn-reset').classList.toggle('warn',!!resetArm);
+  $('#foot').textContent=tx(U.foot)}
+function renderMap(){const nu=nextUp();let h=`<h2>${tx(U.map)}</h2><p class="note">${tx(U.mapNote)}</p>`;
+  for(const c of CATS){h+=`<div class="cat"><div class="cat-h"><span>${tx(c.n)}</span>${c.items?`<b>${c.items} ${tx(U.items)}</b>`:''}</div>`;
+    for(const id of c.sk){const st=status(id),p=S.p[id],on=cur&&cur.id===id&&mode.t==='study';
+      h+=`<button class="sk" data-skill="${id}" aria-current="${on}"><span class="code">${id}</span><span class="nm">${tx(NAMES[id])}${id===nu&&!on?`<span class="nx">${tx(U.nextUp)}</span>`:''}</span><span class="pill st-${st}" title="${p&&p.a?p.c+'/'+p.a:''}">${tx(U[st])}</span></button>`}
+    h+='</div>'}
+  $('#map').innerHTML=h}
+const lineHTML=s=>s&&s.m?`<span class="m">${esc(tx(s.m))}</span>`:esc(tx(s));
+function stepsHTML(st,n){return`<ol class="steps">${st.slice(0,n??st.length).map(s=>`<li${s&&s.m?' class="m"':''}>${lineHTML(s)}</li>`).join('')}</ol>`}
+function probHTML(q){return`<p class="qtext">${sayBtn(sayQ(q))}${esc(tx(q.text))}</p>`+(q.disp?`<div class="vis">${q.disp()}</div>`:'')}
+function choicesHTML(list,attr,sel,done,ans,mono){return`<div class="choices">${list.map((ch,i)=>{let cl='choice'+(mono?'':' txt');
+  if(done){if(i===ans)cl+=' right';else if(i===sel)cl+=' wrongpick'}else if(i===sel)cl+=' sel';
+  return`<button class="${cl}" ${attr}="${i}" ${done?'disabled':''}>${esc(tx(ch))}</button>`}).join('')}</div>`}
+function tabsHTML(){return`<nav class="tabs" aria-label="stages">${[['learn',U.learn],['guided',U.guided],['practice',U.own]].map(([v,l],i)=>`<button data-view="${v}" aria-current="${cur.view===v}"><span class="tn">${i+1}</span>${tx(l)}</button>`).join('')}</nav>`}
+
+function learnHTML(){const les=LES[cur.id],q=cur.ex,n=q.steps.length,all=cur.exStep>=n;
+  let h=`<div class="lesson"><div class="idea">${les.idea.map(x=>x.m?`<div class="formula">${esc(tx(x.m))}</div>`:`<p>${sayBtn(tx(x))}${esc(tx(x))}</p>`).join('')}</div>
+    <div class="side"><div class="words"><h4>${tx(U.words)}</h4><dl>${les.vocab.map(([e,s])=>`<div><dt>${esc(S.lang==='en'?e:s)}</dt><dd>${esc(S.lang==='en'?s:e)}</dd></div>`).join('')}</dl></div>
+    <div class="watch"><h4>${tx(U.watch)}</h4><p>${esc(tx(les.watch))}</p></div></div></div>`;
+  h+=`<div class="example"><h3>${tx(U.example)}</h3>${probHTML(q)}${stepsHTML(q.steps,cur.exStep)}`;
+  if(all)h+=`<p class="exans"><b>${tx(U.answerIs)}</b> <span class="m">${esc(q.type==='mc'?tx(q.choices[q.ans]):tx(q.ansText))}</span></p>`;
+  h+=`<div class="actions">${all?`<button class="btn primary" data-act="to-guided">${tx(U.tryTogether)} →</button><button class="btn" data-act="new-example">${tx(U.another)}</button>`:`<button class="btn primary" data-act="ex-step">${tx(U.showStep)}</button>`}</div></div>`;
+  return h}
+
+function guidedHTML(){const q=cur.gq,g=q.g,n=g.length;let h=probHTML(q)+`<ol class="gsteps">`;
+  for(let i=0;i<n&&i<=cur.gi;i++){const s=g[i];
+    if(i<cur.gi){const lg=cur.glog[i];h+=`<li class="gs done"><span class="gn ${lg?'help':'ok'}">${lg?'•':'✓'}</span><div><p>${esc(tx(s.p))}</p><p class="ga m">${esc(tx(s.at))}</p></div></li>`}
+    else{h+=`<li class="gs now"><span class="gn">${i+1}</span><div class="gbody"><p class="eyebrow">${tx(U.stepOf(i+1,n))}</p><p class="gp">${sayBtn(sayQ({text:s.p,type:s.type,choices:s.choices}))}${esc(tx(s.p))}</p>`;
+      if(s.type==='mc')h+=choicesHTML(s.choices,'data-gchoice',cur.gpick,cur.gshow,s.ans,s.mono);
+      else h+=`<div class="answer"><input id="gans" inputmode="decimal" autocomplete="off" aria-label="answer" ${cur.gshow?'disabled':''} value="${esc(cur.gshow?tx(s.at):cur.gval||'')}"></div>`;
+      if(cur.err)h+=`<div class="hintbox">${tx(U.bad)}</div>`;
+      if(cur.gt>0&&!cur.gshow)h+=`<div class="hintbox"><b>${tx(U.stepHint)}</b> ${esc(tx(s.h))}</div>`;
+      if(cur.gshow)h+=`<div class="hintbox"><b>${tx(U.answerIs)}</b> <span class="m">${esc(tx(s.at))}</span>. ${tx(U.shown)}</div>`;
+      h+=`<div class="actions">${cur.gshow?`<button class="btn primary" data-act="g-cont">${tx(U.cont)}</button>`:`<button class="btn primary" data-act="g-check" ${s.type==='mc'&&cur.gpick==null?'disabled':''}>${tx(U.check1)}</button>`}</div></div></li>`}}
+  h+='</ol>';
+  if(cur.gi>=n){const helped=cur.glog.filter(Boolean).length;h+=`<div class="fb ok" aria-live="polite"><strong>${tx(U.solved)}</strong><div>${tx(U.solvedB(n,helped))} ${tx(helped===0?U.readyOwn:U.oneMore)}</div></div>
+    <div class="actions">${helped===0?`<button class="btn primary" data-act="to-own">${tx(U.goOwn)} →</button><button class="btn" data-act="to-guided">${tx(U.anotherG)}</button>`:`<button class="btn primary" data-act="to-guided">${tx(U.anotherG)}</button><button class="btn" data-act="to-own">${tx(U.goOwn)}</button>`}</div>`}
+  return h}
+
+function practiceHTML(){const q=cur.q;let h=probHTML(q);
+  if(q.type==='mc')h+=choicesHTML(q.choices,'data-choice',cur.pick,cur.done,q.ans,q.mono);
+  else h+=`<div class="answer"><input id="ans" inputmode="decimal" autocomplete="off" aria-label="answer" ${cur.done?'disabled':''} value="${esc(cur.val||'')}"></div><p class="help">${tx(U.numHelp)}</p>`;
+  if(cur.err)h+=`<div class="hintbox">${tx(U.bad)}</div>`;
+  if(cur.hint&&!cur.done)h+=`<div class="hintbox">${esc(tx(q.hint))}</div>`;
+  if(cur.done){const ok=cur.res;h+=`<div class="fb ${ok?'ok':'no'}" aria-live="polite"><strong>${ok?tx(U.correct):tx(U.wrong)+' '}${ok?'':`<span class="ansv">${esc(tx(q.ansText))}</span>`}</strong>`;
+    if(cur.justMastered)h+=`<div>${tx(U.masteredNow)}</div>`;
+    h+=ok?`<details><summary>${tx(U.steps)}</summary>${stepsHTML(q.steps)}</details>`:`<div><b>${tx(U.steps)}</b>${stepsHTML(q.steps)}</div>`;h+='</div>'}
+  h+=`<div class="actions">`;
+  if(!cur.done){h+=`<button class="btn primary" data-act="submit" ${q.type==='mc'&&cur.pick==null?'disabled':''}>${tx(U.submit)}</button>`;if(mode.t==='study'&&!cur.hint)h+=`<button class="btn" data-act="hint">${tx(U.hint)}</button>`}
+  else{h+=`<button class="btn primary" data-act="next">${tx(U.next)}</button>`;
+    if(mode.t==='study'&&!cur.res)h+=`<button class="btn" data-act="to-guided">${tx(U.walk)}</button><button class="btn ghost" data-act="to-learn">${tx(U.review)}</button>`;
+    if(mode.t==='study'&&cur.justMastered&&nextUp(cur.id))h+=`<button class="btn" data-act="go-next">${tx(U.goNext)} · ${tx(NAMES[nextUp(cur.id)])}</button>`}
+  return h+'</div>'}
+
+function renderMain(){const m=$('#main');let h='';
+  if(mode.t==='summary'){const res=mode.results;const n=Object.keys(res).length,ok=Object.values(res).filter(Boolean).length;const gaps=ORDER.filter(id=>res[id]===false);
+    h=`<section class="sum"><h3>${tx(U.sumT)}</h3><p>${tx(U.sumB(ok,n))}</p>`+(gaps.length?`<ol class="gaplist">${gaps.map(id=>`<li><span class="code">${id}</span><span>${tx(NAMES[id])}</span>${catOf(id).items?`<span class="w">${catOf(id).items} ${tx(U.items)}</span>`:''}</li>`).join('')}</ol>`:`<p>${tx(U.noGaps)}</p>`)+
+      `<p class="help">${tx(U.stage)}</p><div class="actions"><button class="btn primary" data-act="practice-first">${tx(U.practice)}</button></div></section>`;m.innerHTML=h;return}
+  const anyWork=Object.values(S.p).some(p=>p.a>0||p.chk!==null);
+  if(mode.t==='study'&&!anyWork)h+=`<div class="banner"><div><h3>${tx(U.welT)}</h3><p>${tx(U.welB)}</p></div><button class="btn primary" data-act="start-check">${tx(U.start)}</button></div>`;
+  const p=prog(cur.id),c=catOf(cur.id);
+  const top=mode.t==='check'?`<span class="eyebrow">${tx(U.qOf(mode.i+1,mode.queue.length))}</span><button class="btn ghost" data-act="exit-check">${tx(U.exit)}</button>`
+    :`<div class="ttl"><span class="eyebrow"><span class="code">${cur.id}</span>${tx(c.n)}</span><h2>${tx(NAMES[cur.id])}</h2></div>`+(cur.view==='practice'?`<span class="pips" aria-label="${Math.min(p.s,3)} ${tx(U.streak)}">${[0,1,2].map(i=>`<span class="pip ${i<Math.min(p.s,3)?'on':''}"></span>`).join('')} ${tx(U.streak)}</span>`:'');
+  h+=`<section class="card"><div class="card-top">${top}</div>${mode.t==='study'?tabsHTML():''}<div class="paper">${cur.view==='learn'?learnHTML():cur.view==='guided'?guidedHTML():practiceHTML()}</div></section>`;
+  m.innerHTML=h;
+  const inp=$('#ans');if(inp&&!cur.done){inp.addEventListener('input',e=>{cur.val=e.target.value});inp.addEventListener('keydown',e=>{if(e.key==='Enter')submit()})}
+  const gin=$('#gans');if(gin&&!cur.gshow){gin.addEventListener('input',e=>{cur.gval=e.target.value});gin.addEventListener('keydown',e=>{if(e.key==='Enter')gCheck()})}}
+function render(){stopSpeak();renderChrome();renderMap();renderMain()}
+const focusSoon=sel=>{const el=document.querySelector(sel);if(el)el.focus({preventScroll:true})};
+
+/* ---------- actions ---------- */
+function submit(){const q=cur.q;let ok;
+  if(q.type==='mc'){if(cur.pick==null)return;ok=cur.pick===q.ans}
+  else{const v=parseNum(cur.val||'');if(isNaN(v)){cur.err=true;renderMain();return}ok=Math.abs(v-q.ans)<=(q.tol??.001)}
+  cur.err=false;cur.done=true;cur.res=ok;const p=prog(cur.id);
+  if(mode.t==='check'){p.chk=ok;mode.results[cur.id]=ok}
+  else{p.a++;if(ok){p.c++;p.s++;if(p.s>=3&&!p.m){p.m=true;cur.justMastered=true}}else p.s=0}
+  save();render();focusSoon('[data-act="next"]')}
+function gCheck(){const s=cur.gq.g[cur.gi];let ok;
+  if(s.type==='mc'){if(cur.gpick==null)return;ok=cur.gpick===s.ans}
+  else{const v=parseNum(cur.gval||'');if(isNaN(v)){cur.err=true;renderMain();return}ok=Math.abs(v-s.ans)<=s.tol}
+  cur.err=false;
+  if(ok){cur.glog.push(cur.gt>0);gAdvance()}
+  else{cur.gt++;cur.gpick=null;if(cur.gt>=2)cur.gshow=true;renderMain();focusSoon(cur.gshow?'[data-act="g-cont"]':'#gans')}}
+function gAdvance(){cur.gi++;cur.gt=0;cur.gshow=false;cur.gval='';cur.gpick=null;renderMain();focusSoon('#gans')}
+function goStudy(id,view){mode={t:'study'};openSkill(id,view);render();window.scrollTo({top:0,behavior:'smooth'})}
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.say!=null){speak(t.dataset.say,t);return}
+  if(t.dataset.lang){S.lang=t.dataset.lang;save();try{localStorage.setItem('catchup.lang',S.lang)}catch(e){}render();return}
+  if(t.id==='btn-reset'){if(resetArm){clearTimeout(resetArm);resetArm=null;S.p={};save();goStudy(nextUp())}else{resetArm=setTimeout(()=>{resetArm=null;renderChrome()},4000);renderChrome()}return}
+  if(t.id==='btn-check'||t.dataset.act==='start-check'){mode={t:'check',queue:ORDER.slice(),i:0,results:{}};cur={id:ORDER[0]};setView('practice');render();return}
+  if(t.dataset.skill){goStudy(t.dataset.skill);return}
+  if(t.dataset.view){setView(t.dataset.view);render();return}
+  if(t.dataset.choice!=null){cur.pick=+t.dataset.choice;renderMain();return}
+  if(t.dataset.gchoice!=null){cur.gpick=+t.dataset.gchoice;renderMain();return}
+  const a=t.dataset.act;
+  if(a==='submit')submit();
+  else if(a==='hint'){cur.hint=true;renderMain()}
+  else if(a==='ex-step'){cur.exStep++;renderMain()}
+  else if(a==='new-example'){setView('learn');renderMain()}
+  else if(a==='to-guided'){setView('guided');render();focusSoon('#gans')}
+  else if(a==='to-own'){setView('practice');render();focusSoon('#ans')}
+  else if(a==='to-learn'){setView('learn');render()}
+  else if(a==='g-check')gCheck();
+  else if(a==='g-cont'){cur.glog.push(true);gAdvance()}
+  else if(a==='next'){if(mode.t==='check'){mode.i++;if(mode.i>=mode.queue.length){mode={t:'summary',results:mode.results};renderMain();renderMap()}else{cur={id:mode.queue[mode.i]};setView('practice');render()}}else{setView('practice');render();focusSoon('#ans')}}
+  else if(a==='go-next')goStudy(nextUp(cur.id));
+  else if(a==='exit-check'||a==='practice-first')goStudy(nextUp()||ORDER[0]);
+});
+goStudy(nextUp()||ORDER[0]);
+</script>
+</body>
+</html>

@@ -34,3 +34,18 @@
   from = "/la4"
   to = "/la/grade-4/"
   status = 301
+
+[[redirects]]
+  from = "/math5"
+  to = "/math/grade-5/"
+  status = 301
+
+[[redirects]]
+  from = "/math6"
+  to = "/math/grade-6/"
+  status = 301
+
+[[redirects]]
+  from = "/math7"
+  to = "/math/grade-7/"
+  status = 301
