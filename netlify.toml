@@ -36,6 +36,16 @@
   status = 301
 
 [[redirects]]
+  from = "/la5"
+  to = "/la/grade-5/"
+  status = 301
+
+[[redirects]]
+  from = "/la6"
+  to = "/la/grade-6/"
+  status = 301
+
+[[redirects]]
   from = "/math5"
   to = "/math/grade-5/"
   status = 301

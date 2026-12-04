@@ -31,6 +31,8 @@ Every app follows the same template and design:
 | Math | Algebra II | [/math/algebra-2/](https://edu-smartai-catchup.netlify.app/math/algebra-2/) | Live |
 | Language Arts | Grade 3 | [/la/grade-3/](https://edu-smartai-catchup.netlify.app/la/grade-3/) | Live |
 | Language Arts | Grade 4 | [/la/grade-4/](https://edu-smartai-catchup.netlify.app/la/grade-4/) | Live |
+| Language Arts | Grade 5 | [/la/grade-5/](https://edu-smartai-catchup.netlify.app/la/grade-5/) | Live (Spanish mode follows the SLAR Snapshot) |
+| Language Arts | Grade 6 | [/la/grade-6/](https://edu-smartai-catchup.netlify.app/la/grade-6/) | Live (Spanish support: texts and questions in English, as on STAAR) |
 
 ## Folder structure
 
@@ -44,7 +46,7 @@ Every app follows the same template and design:
 │   ├── k/, grade-1/ … grade-8/index.html
 │   └── algebra-1/, geometry/, algebra-2/index.html
 └── la/
-    ├── grade-3/, grade-4/index.html
+    ├── grade-3/ … grade-6/index.html
     └── english-1/index.html    (future)
 ```
 
